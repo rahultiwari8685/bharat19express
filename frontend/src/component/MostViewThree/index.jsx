@@ -221,23 +221,15 @@ const MostViewThree = () => {
     }
   };
 
-  const formatDate = (date) => {
-    if (!date) return "";
+ const formatDate = (date) => {
+  if (!date) return "";
 
-    const localeMap = {
-      en: "en-IN",
-      hi: "hi-IN",
-      ur: "ur-PK",
-      bn: "bn-IN",
-      mr: "mr-IN",
-    };
-
-    return new Date(date).toLocaleDateString(localeMap[language] || "en-IN", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-  };
+  return new Date(date).toLocaleDateString("hi-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
 
   const getDescription = (item) => {
     // Prefer translated subtitle from backend
