@@ -27,32 +27,21 @@ import {
 } from '@coreui/react'
 
 import { useForm } from 'react-hook-form'
-
 import { yupResolver } from '@hookform/resolvers/yup'
 import toast from 'react-hot-toast'
 import * as yup from 'yup'
-
 import secureLocalStorage from 'react-secure-storage'
-
 import setting from '../../../setting.json'
-
 import CIcon from '@coreui/icons-react'
-
 import { cilPencil, cilTrash } from '@coreui/icons'
 
 const schema = yup.object().shape({
   title: yup.string().required('Title is required'),
-
   subtitle: yup.string(),
-
   author: yup.string().required('Author required'),
-
   categories: yup.string().required('Category required'),
-
   status: yup.string().required(),
-
   thumbnail: yup.mixed(),
-
   video: yup.mixed(),
 })
 
@@ -64,28 +53,18 @@ const Shorts = () => {
   const [uploadProgress, setUploadProgress] = useState(0)
   const [search, setSearch] = useState('')
   const [categories, setCategories] = useState([])
-
   const [visible, setVisible] = useState(false)
-
   const [editing, setEditing] = useState(null)
-
   const [thumbnailPreview, setThumbnailPreview] = useState('')
-
   const [videoPreview, setVideoPreview] = useState('')
-
   const [currentPage, setCurrentPage] = useState(1)
-
   const itemsPerPage = 10
 
   const {
     register,
-
     handleSubmit,
-
     reset,
-
     setValue,
-
     watch,
 
     formState: { errors },
@@ -215,32 +194,14 @@ const Shorts = () => {
 
       const data = response.data
 
-      // const response = await fetch(
-      //   editing ? setting.api + '/api/shorts/update' : setting.api + '/api/shorts/create',
-      //   {
-      //     method: 'POST',
-      //     headers: {
-      //       Authorization: 'Bearer ' + token,
-      //     },
-      //     body: formData,
-      //   },
-      // )
-
-      // const data = await response.json()
 
       if (data.status) {
         toast.success(data.message)
-
         setVisible(false)
-
         reset()
-
         setThumbnailPreview('')
-
         setVideoPreview('')
-
         setEditing(null)
-
         getShorts()
       } else {
         toast.error(data.message)
@@ -364,19 +325,13 @@ const Shorts = () => {
             <CTableHead color="dark">
               <CTableRow>
                 <CTableHeaderCell>#</CTableHeaderCell>
-
                 <CTableHeaderCell>Thumbnail</CTableHeaderCell>
-
                 <CTableHeaderCell>Title</CTableHeaderCell>
-
                 <CTableHeaderCell>Category</CTableHeaderCell>
-
                 <CTableHeaderCell>Author</CTableHeaderCell>
-
                 <CTableHeaderCell>Views</CTableHeaderCell>
                 <CTableHeaderCell>Video</CTableHeaderCell>
                 <CTableHeaderCell>Status</CTableHeaderCell>
-
                 <CTableHeaderCell>Action</CTableHeaderCell>
               </CTableRow>
             </CTableHead>
@@ -600,7 +555,11 @@ const Shorts = () => {
                         }
                       }}
                     />
+                    <small className="text-muted d-block mt-1">
+                      Video should be maximum 50MB
+                    </small>
                   </CCol>
+
                 </CRow>
 
                 {videoPreview && (
