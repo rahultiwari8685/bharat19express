@@ -27,173 +27,99 @@ const YOUTUBE_CHANNELS = [
   },
 ];
 
-// const LIVE_CACHE_TTL = 60 * 1000; // 1 minute
-
-// export const checkLiveStatus = async () => {
-//   const channelIds = (process.env.YOUTUBE_CHANNEL_IDS || "")
-//     .split(",")
-//     .map((id) => id.trim())
-//     .filter(Boolean);
-
-//   if (channelIds.length === 0) {
-//     console.error("Missing YOUTUBE_CHANNEL_IDS");
-//     return { isLive: false, videoId: null, title: null };
-//   }
-
-//   const now = Date.now();
-//   if (liveCache && now - liveLastFetch < LIVE_CACHE_TTL) {
-//     return liveCache;
-//   }
-
-//   try {
-//     const results = await Promise.all(
-//       channelIds.map(async (channelId) => {
-//         try {
-//           const response = await axios.get(
-//             `https://www.youtube.com/channel/${channelId}/live`,
-//             {
-//               timeout: 10000,
-//               headers: {
-//                 "User-Agent":
-//                   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-//               },
-//             },
-//           );
-
-//           const html = response.data || "";
-
-//           // Confirm the stream is actually live now (not just scheduled)
-//           const isLiveNow =
-//             html.includes('"isLive":true') || html.includes('"isLiveNow":true');
-
-//           const canonicalMatch = html.match(
-//             /<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([^"]+)"/,
-//           );
-
-//           if (!isLiveNow || !canonicalMatch?.[1]) {
-//             return null;
-//           }
-
-//           const videoId = canonicalMatch[1];
-//           const titleMatch = html.match(/<meta name="title" content="([^"]+)"/);
-//           const channelMatch = html.match(
-//             /"ownerChannelName":"([^"]+)"/,
-//           );
-
-//           return {
-//             isLive: true,
-//             videoId,
-//             title: titleMatch?.[1] || "Live Now",
-//             channelId,
-//             channelTitle: channelMatch?.[1] || "",
-//             thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
-//             url: `https://www.youtube.com/watch?v=${videoId}`,
-//           };
-//         } catch (error) {
-//           console.error(`Live check failed for channel ${channelId}:`, error.message);
-//           return null;
-//         }
-//       }),
-//     );
-
-//     const liveStream = results.find((result) => result !== null);
-
-//     const result = liveStream || {
-//       isLive: false,
-//       videoId: null,
-//       title: null,
-//       channelId: null,
-//       channelTitle: null,
-//       thumbnail: null,
-//       url: null,
-//     };
-
-//     liveCache = result;
-//     liveLastFetch = now;
-
-//     return result;
-//   } catch (error) {
-//     console.error("YouTube live status error:", error.message);
-//     return liveCache || { isLive: false, videoId: null, title: null };
-//   }
-// };
+const LIVE_CACHE_TTL = 2 * 60 * 1000; // 2 minutes
 
 export const checkLiveStatus = async () => {
   if (!process.env.YOUTUBE_API_KEY) {
     console.error("Missing YOUTUBE_API_KEY");
-
     return { isLive: false, videoId: null, title: null };
   }
 
-  const channelIds = (
-    process.env.YOUTUBE_CHANNEL_IDS || ""
-  )
+  const channelIds = (process.env.YOUTUBE_CHANNEL_IDS || "")
     .split(",")
     .map((id) => id.trim())
     .filter(Boolean);
 
   if (channelIds.length === 0) {
     console.error("Missing YOUTUBE_CHANNEL_IDS");
-
     return { isLive: false, videoId: null, title: null };
   }
 
   const now = Date.now();
-
-  if (liveCache && now - liveLastFetch < 60 * 60 * 1000) {
+  if (liveCache && now - liveLastFetch < LIVE_CACHE_TTL) {
     return liveCache;
   }
 
   try {
-    const results = await Promise.all(
+    // 1. Get recent video IDs from each channel's uploads playlist (1 unit each)
+    const videoIdLists = await Promise.all(
       channelIds.map(async (channelId) => {
         try {
-          const response = await axios.get(
-            `${YOUTUBE_API_URL}/search`,
-            {
-              timeout: 10000,
-              params: {
-                part: "snippet",
-                channelId,
-                eventType: "live",
-                type: "video",
-                maxResults: 1,
-                key: process.env.YOUTUBE_API_KEY,
-              },
+          const uploadsPlaylistId = channelId.startsWith("UC")
+            ? `UU${channelId.slice(2)}`
+            : channelId;
+
+          const res = await axios.get(`${YOUTUBE_API_URL}/playlistItems`, {
+            timeout: 10000,
+            params: {
+              part: "contentDetails",
+              playlistId: uploadsPlaylistId,
+              maxResults: 5,
+              key: process.env.YOUTUBE_API_KEY,
             },
-          );
+          });
 
-          const item = response.data?.items?.[0];
-
-          if (!item?.id?.videoId) {
-            return null;
-          }
-
-          return {
-            isLive: true,
-            videoId: item.id.videoId,
-            title: item.snippet?.title || "Live Now",
-            channelId,
-            channelTitle: item.snippet?.channelTitle || "",
-            thumbnail:
-              item.snippet?.thumbnails?.high?.url ||
-              item.snippet?.thumbnails?.medium?.url ||
-              item.snippet?.thumbnails?.default?.url ||
-              "",
-            url: `https://www.youtube.com/watch?v=${item.id.videoId}`,
-          };
+          return (res.data?.items || [])
+            .map((item) => item.contentDetails?.videoId)
+            .filter(Boolean);
         } catch (error) {
           console.error(
-            `Live check failed for channel ${channelId}:`,
+            `Playlist check failed for ${channelId}:`,
             error.response?.data || error.message,
           );
-
-          return null;
+          return [];
         }
       }),
     );
 
-    const liveStream = results.find((result) => result !== null);
+    const allVideoIds = [...new Set(videoIdLists.flat())].slice(0, 50);
+
+    let liveStream = null;
+
+    // 2. Check live status of all collected videos in a SINGLE API call (1 unit total)
+    if (allVideoIds.length > 0) {
+      const videosRes = await axios.get(`${YOUTUBE_API_URL}/videos`, {
+        timeout: 10000,
+        params: {
+          part: "snippet,liveStreamingDetails",
+          id: allVideoIds.join(","),
+          key: process.env.YOUTUBE_API_KEY,
+        },
+      });
+
+      const liveItem = (videosRes.data?.items || []).find(
+        (item) =>
+          item.snippet?.liveBroadcastContent === "live" ||
+          (item.liveStreamingDetails?.actualStartTime &&
+            !item.liveStreamingDetails?.actualEndTime),
+      );
+
+      if (liveItem) {
+        liveStream = {
+          isLive: true,
+          videoId: liveItem.id,
+          title: liveItem.snippet?.title || "Live Now",
+          channelId: liveItem.snippet?.channelId || "",
+          channelTitle: liveItem.snippet?.channelTitle || "",
+          thumbnail:
+            liveItem.snippet?.thumbnails?.high?.url ||
+            liveItem.snippet?.thumbnails?.medium?.url ||
+            liveItem.snippet?.thumbnails?.default?.url ||
+            "",
+          url: `https://www.youtube.com/watch?v=${liveItem.id}`,
+        };
+      }
+    }
 
     const result = liveStream || {
       isLive: false,
@@ -224,6 +150,113 @@ export const checkLiveStatus = async () => {
     );
   }
 };
+
+// export const checkLiveStatus = async () => {
+//   if (!process.env.YOUTUBE_API_KEY) {
+//     console.error("Missing YOUTUBE_API_KEY");
+
+//     return { isLive: false, videoId: null, title: null };
+//   }
+
+//   const channelIds = (
+//     process.env.YOUTUBE_CHANNEL_IDS || ""
+//   )
+//     .split(",")
+//     .map((id) => id.trim())
+//     .filter(Boolean);
+
+//   if (channelIds.length === 0) {
+//     console.error("Missing YOUTUBE_CHANNEL_IDS");
+
+//     return { isLive: false, videoId: null, title: null };
+//   }
+
+//   const now = Date.now();
+
+//   if (liveCache && now - liveLastFetch < 60 * 60 * 1000) {
+//     return liveCache;
+//   }
+
+//   try {
+//     const results = await Promise.all(
+//       channelIds.map(async (channelId) => {
+//         try {
+//           const response = await axios.get(
+//             `${YOUTUBE_API_URL}/search`,
+//             {
+//               timeout: 10000,
+//               params: {
+//                 part: "snippet",
+//                 channelId,
+//                 eventType: "live",
+//                 type: "video",
+//                 maxResults: 1,
+//                 key: process.env.YOUTUBE_API_KEY,
+//               },
+//             },
+//           );
+
+//           const item = response.data?.items?.[0];
+
+//           if (!item?.id?.videoId) {
+//             return null;
+//           }
+
+//           return {
+//             isLive: true,
+//             videoId: item.id.videoId,
+//             title: item.snippet?.title || "Live Now",
+//             channelId,
+//             channelTitle: item.snippet?.channelTitle || "",
+//             thumbnail:
+//               item.snippet?.thumbnails?.high?.url ||
+//               item.snippet?.thumbnails?.medium?.url ||
+//               item.snippet?.thumbnails?.default?.url ||
+//               "",
+//             url: `https://www.youtube.com/watch?v=${item.id.videoId}`,
+//           };
+//         } catch (error) {
+//           console.error(
+//             `Live check failed for channel ${channelId}:`,
+//             error.response?.data || error.message,
+//           );
+
+//           return null;
+//         }
+//       }),
+//     );
+
+//     const liveStream = results.find((result) => result !== null);
+
+//     const result = liveStream || {
+//       isLive: false,
+//       videoId: null,
+//       title: null,
+//       channelId: null,
+//       channelTitle: null,
+//       thumbnail: null,
+//       url: null,
+//     };
+
+//     liveCache = result;
+//     liveLastFetch = now;
+
+//     return result;
+//   } catch (error) {
+//     console.error(
+//       "YouTube live status error:",
+//       error.response?.data || error.message,
+//     );
+
+//     return (
+//       liveCache || {
+//         isLive: false,
+//         videoId: null,
+//         title: null,
+//       }
+//     );
+//   }
+// };
 
 export const getLatestYouTubeVideos = async () => {
   if (!process.env.YOUTUBE_API_KEY) {
