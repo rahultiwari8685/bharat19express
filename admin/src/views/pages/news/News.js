@@ -109,7 +109,7 @@ const News = () => {
       title: '',
       subtitle: '',
       description: '',
-        thumbnailCaption: '',
+      thumbnailCaption: '',
       slug: '',
       categories: [],
       videoType: '',
@@ -283,15 +283,15 @@ const News = () => {
 
   const author = loginInfo?.user?.id
 
-const userRole = String(
-  loginInfo?.role ?? loginInfo?.user?.role ?? ''
-)
+  const userRole = String(
+    loginInfo?.role ?? loginInfo?.user?.role ?? ''
+  )
 
-const postPermission = String(
-  loginInfo?.user?.post_permission ??
-  loginInfo?.post_permission ??
-  ''
-).trim()
+  const postPermission = String(
+    loginInfo?.user?.post_permission ??
+    loginInfo?.post_permission ??
+    ''
+  ).trim()
 
   const saveNews = async (data) => {
     if (loading) return
@@ -456,9 +456,9 @@ const postPermission = String(
                     <CDropdownToggle color="secondary">
                       {formDataValues.categories.length > 0
                         ? categoriesList
-                            .filter((cat) => formDataValues.categories.includes(cat._id))
-                            .map((cat) => cat.name)
-                            .join(', ')
+                          .filter((cat) => formDataValues.categories.includes(cat._id))
+                          .map((cat) => cat.name)
+                          .join(', ')
                         : 'Select Categories'}
                     </CDropdownToggle>
                     <CDropdownMenu>
@@ -527,148 +527,6 @@ const postPermission = String(
                                 }
                                 `}
                         </style>
-
-                        {/* <CKEditor
-                          editorUrl="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"
-                          initData={content}
-                          onChange={(event) => {
-                            const html = event.editor.getData()
-
-                            setContent(html)
-
-                            setValue('description', html, {
-                              shouldValidate: true,
-                              shouldDirty: true,
-                            })
-                          }}
-                          config={{
-                            versionCheck: false,
-                            height: 400,
-                            allowedContent: true,
-                            autoParagraph: false,
-                            removePlugins: 'resize,elementspath',
-                            extraPlugins: 'font,colorbutton,justify',
-                            disableNativeSpellChecker: false,
-                            toolbarCanCollapse: false,
-
-                            toolbar: [
-                              {
-                                name: 'styles',
-                                items: ['Styles', 'Format', 'Font', 'FontSize'],
-                              },
-                              {
-                                name: 'basicstyles',
-                                items: ['Bold', 'Italic', 'Underline', 'Strike'],
-                              },
-                              {
-                                name: 'paragraph',
-                                items: [
-                                  'NumberedList',
-                                  'BulletedList',
-                                  'JustifyLeft',
-                                  'JustifyCenter',
-                                  'JustifyRight',
-                                ],
-                              },
-                              {
-                                name: 'insert',
-                                items: ['Image', 'Table'],
-                              },
-                              {
-                                name: 'links',
-                                items: ['Link', 'Unlink'],
-                              },
-                            ],
-                          }}
-                        /> */}
-
-                        {/* <CKEditor
-                          editorUrl="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"
-                          initData={content}
-                          onChange={(event) => {
-                            const html = event.editor.getData()
-
-                            setContent(html)
-
-                            setValue('description', html, {
-                              shouldValidate: true,
-                              shouldDirty: true,
-                            })
-                          }}
-                          config={{
-                            versionCheck: false,
-                            height: 500,
-                            allowedContent: true,
-
-                            uploadUrl: `${setting.api}/api/upload/ckeditor`,
-                            filebrowserUploadUrl: `${setting.api}/api/upload/ckeditor`,
-                            filebrowserUploadMethod: 'form',
-
-                            toolbar: [
-                              {
-                                name: 'clipboard',
-                                items: [
-                                  'Undo',
-                                  'Redo',
-                                  'Cut',
-                                  'Copy',
-                                  'Paste',
-                                  'PasteText',
-                                  'PasteFromWord',
-                                ],
-                              },
-                              {
-                                name: 'styles',
-                                items: ['Format', 'Font', 'FontSize'],
-                              },
-                              {
-                                name: 'basicstyles',
-                                items: [
-                                  'Bold',
-                                  'Italic',
-                                  'Underline',
-                                  'Strike',
-                                  'Subscript',
-                                  'Superscript',
-                                  'RemoveFormat',
-                                ],
-                              },
-                              {
-                                name: 'paragraph',
-                                items: [
-                                  'NumberedList',
-                                  'BulletedList',
-                                  'Outdent',
-                                  'Indent',
-                                  'Blockquote',
-                                  'JustifyLeft',
-                                  'JustifyCenter',
-                                  'JustifyRight',
-                                  'JustifyBlock',
-                                ],
-                              },
-                              {
-                                name: 'insert',
-                                items: [
-                                  'UploadImage',
-                                  'Image',
-                                  'Table',
-                                  'HorizontalRule',
-                                  'SpecialChar',
-                                ],
-                              },
-                              {
-                                name: 'links',
-                                items: ['Link', 'Unlink', 'Anchor'],
-                              },
-                              {
-                                name: 'document',
-                                items: ['Source', 'Maximize'],
-                              },
-                            ],
-                          }}
-                        
-                        /> */}
 
                         <Editor
                           apiKey="iug8g892lljsn0xjpc2gsqmoazb2bvm0zwr3zocvqzelk9dt"
@@ -742,27 +600,22 @@ const postPermission = String(
                         )}
 
                         <CCol md={12} className="mb-3">
-                          {/* <CFormInput
+
+
+                          <CFormInput
                             type="file"
                             label="Thumbnail"
                             accept="image/*"
                             {...register('thumbnail')}
-                          /> */}
+                          />
 
-<CFormInput
-  type="file"
-  label="Thumbnail"
-  accept="image/*"
-  {...register('thumbnail')}
-/>
-
-<CFormInput
-  type="text"
-  label="Thumbnail Caption"
-  placeholder="Enter image caption"
-  className="mt-3"
-  {...register('thumbnailCaption')}
-/>
+                          <CFormInput
+                            type="text"
+                            label="Thumbnail Caption"
+                            placeholder="Enter image caption"
+                            className="mt-3"
+                            {...register('thumbnailCaption')}
+                          />
 
 
                           {errors.thumbnail && (
@@ -810,17 +663,7 @@ const postPermission = String(
               )}
 
               <div className="d-flex justify-content-end mt-4">
-                {/* <CButton
-                  color="primary"
-                  type="button"
-                  disabled={loading}
-                  onClick={() => {
-                    setValue('type', '1')
-                    handleSubmit(saveNews)()
-                  }}
-                >
-                  {loading ? 'Saving...' : 'Publish'}
-                </CButton> */}
+
 
                 <div className="d-flex gap-2 justify-content-end flex-wrap">
                   <CButton
@@ -842,7 +685,7 @@ const postPermission = String(
                     )}
                   </CButton>
 
-                 {postPermission !== '1' && (
+                  {postPermission !== '1' && (
                     <CButton
                       color="info"
                       type="button"
@@ -863,26 +706,9 @@ const postPermission = String(
                     </CButton>
                   )}
 
-                  {/* <CButton
-                    color="info"
-                    type="button"
-                    disabled={loading}
-                    onClick={() => {
-                      setValue('type', '3')
-                      handleSubmit(saveNews)()
-                    }}
-                  >
-                    {loading ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-2" />
-                        {uploadProgress >= 100 ? 'Processing...' : `${uploadProgress}%`}
-                      </>
-                    ) : (
-                      'Schedule'
-                    )}
-                  </CButton> */}
 
-               {postPermission !== '1' && (
+
+                  {postPermission !== '1' && (
                     <CButton
                       color="primary"
                       type="button"
@@ -903,24 +729,7 @@ const postPermission = String(
                     </CButton>
                   )}
 
-                  {/* <CButton
-                    color="primary"
-                    type="button"
-                    disabled={loading}
-                    onClick={() => {
-                      setValue('type', '1')
-                      handleSubmit(saveNews)()
-                    }}
-                  >
-                    {loading ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-2" />
-                        {uploadProgress >= 100 ? 'Processing...' : `${uploadProgress}%`}
-                      </>
-                    ) : (
-                      'Publish Now'
-                    )}
-                  </CButton> */}
+
                 </div>
               </div>
             </CForm>

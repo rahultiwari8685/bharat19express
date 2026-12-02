@@ -37,24 +37,24 @@ const DraftNews = () => {
 
   const storedLoginInfo = secureLocalStorage.getItem('logininfo')
 
-let loginInfo = {}
+  let loginInfo = {}
 
-try {
-  loginInfo =
-    typeof storedLoginInfo === 'string'
-      ? JSON.parse(storedLoginInfo)
-      : storedLoginInfo || {}
-} catch (error) {
-  console.error('Login information error:', error)
-}
+  try {
+    loginInfo =
+      typeof storedLoginInfo === 'string'
+        ? JSON.parse(storedLoginInfo)
+        : storedLoginInfo || {}
+  } catch (error) {
+    console.error('Login information error:', error)
+  }
 
-const userRole = String(loginInfo?.role || '').trim()
+  const userRole = String(loginInfo?.role || '').trim()
 
-const postPermission = String(
-  loginInfo?.user?.post_permission ??
-  loginInfo?.post_permission ??
-  ''
-).trim()
+  const postPermission = String(
+    loginInfo?.user?.post_permission ??
+    loginInfo?.post_permission ??
+    ''
+  ).trim()
 
   console.log('User role from storage:', userRole)
 
@@ -223,30 +223,30 @@ const postPermission = String(
                     })}
                   </CTableDataCell>
 
-                
-<CTableDataCell>
-  {postPermission !== '1' && (
-    <CButton
-      size="sm"
-      color="primary"
-      className="rounded-pill px-3 shadow-sm fw-semibold"
-      onClick={() => handleEdit(news)}
-    >
-      <CIcon icon={cilPencil} /> Edit
-    </CButton>
-  )}
 
-  {userRole === '1' && (
-    <CButton
-      size="sm"
-      color="danger"
-      className="rounded-pill px-3 shadow-sm fw-semibold"
-      onClick={() => handleDelete(news._id)}
-    >
-      <CIcon icon={cilTrash} /> Delete
-    </CButton>
-  )}
-</CTableDataCell>
+                  <CTableDataCell>
+                    {postPermission !== '1' && (
+                      <CButton
+                        size="sm"
+                        color="primary"
+                        className="rounded-pill px-3 shadow-sm fw-semibold"
+                        onClick={() => handleEdit(news)}
+                      >
+                        <CIcon icon={cilPencil} /> Edit
+                      </CButton>
+                    )}
+
+                    {userRole === '1' && (
+                      <CButton
+                        size="sm"
+                        color="danger"
+                        className="rounded-pill px-3 shadow-sm fw-semibold"
+                        onClick={() => handleDelete(news._id)}
+                      >
+                        <CIcon icon={cilTrash} /> Delete
+                      </CButton>
+                    )}
+                  </CTableDataCell>
 
                 </CTableRow>
               )

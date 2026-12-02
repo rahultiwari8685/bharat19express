@@ -312,28 +312,6 @@ const AdminDashboard = () => {
 
   const maxStat = Math.max(...stats.map((item) => item.count), 1)
 
-  // const horizontalChartOptions = {
-  //   indexAxis: 'y',
-  //   responsive: true,
-  //   maintainAspectRatio: false,
-  //   plugins: {
-  //     legend: { display: false },
-  //   },
-  //   scales: {
-  //     x: {
-  //       beginAtZero: true,
-  //       grid: { color: '#edf1f7' },
-  //       ticks: { precision: 0 },
-  //     },
-  //     y: {
-  //       grid: { display: false },
-  //       ticks: {
-  //         color: '#475569',
-  //         font: { size: 11 },
-  //       },
-  //     },
-  //   },
-  // }
 
   const verticalChartOptions = {
     responsive: true,
@@ -350,64 +328,64 @@ const AdminDashboard = () => {
       legend: {
         display: false,
       },
-   tooltip: {
-    enabled: true,
-    position: 'nearest',
-    xAlign: 'auto',
-    yAlign: 'center',
-    caretPadding: 10,
-    padding: 12,
-    boxPadding: 5,
-    backgroundColor: '#172033',
-    titleColor: '#ffffff',
-    bodyColor: '#ffffff',
-    titleFont: {
-        size: 12,
-        weight: 'bold',
-    },
-    bodyFont: {
-        size: 12,
-    },
-    cornerRadius: 8,
-    displayColors: true,
+      tooltip: {
+        enabled: true,
+        position: 'nearest',
+        xAlign: 'auto',
+        yAlign: 'center',
+        caretPadding: 10,
+        padding: 12,
+        boxPadding: 5,
+        backgroundColor: '#172033',
+        titleColor: '#ffffff',
+        bodyColor: '#ffffff',
+        titleFont: {
+          size: 12,
+          weight: 'bold',
+        },
+        bodyFont: {
+          size: 12,
+        },
+        cornerRadius: 8,
+        displayColors: true,
 
- callbacks: {
-    title: (items) => {
-        const index = items[0]?.dataIndex;
+        callbacks: {
+          title: (items) => {
+            const index = items[0]?.dataIndex;
 
-        const title = getTitle(
-            mostViewedLast24Hours[index] || {}
-        );
+            const title = getTitle(
+              mostViewedLast24Hours[index] || {}
+            );
 
-        // Wrap long news titles into multiple lines
-        const words = title.split(/\s+/);
-        const lines = [];
-        let currentLine = '';
+            // Wrap long news titles into multiple lines
+            const words = title.split(/\s+/);
+            const lines = [];
+            let currentLine = '';
 
-        words.forEach((word) => {
-            const testLine = currentLine
+            words.forEach((word) => {
+              const testLine = currentLine
                 ? `${currentLine} ${word}`
                 : word;
 
-            if (testLine.length > 28 && currentLine) {
+              if (testLine.length > 28 && currentLine) {
                 lines.push(currentLine);
                 currentLine = word;
-            } else {
+              } else {
                 currentLine = testLine;
+              }
+            });
+
+            if (currentLine) {
+              lines.push(currentLine);
             }
-        });
 
-        if (currentLine) {
-            lines.push(currentLine);
-        }
+            return lines;
+          },
 
-        return lines;
-    },
-
-    label: (context) =>
-        `Views: ${Number(context.raw || 0).toLocaleString('en-IN')}`,
-},
-},
+          label: (context) =>
+            `Views: ${Number(context.raw || 0).toLocaleString('en-IN')}`,
+        },
+      },
     },
     scales: {
       x: {

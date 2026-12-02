@@ -475,22 +475,7 @@ const TopBarTwo = () => {
                   fontWeight: "700",
                   whiteSpace: "nowrap",
                 }}
-              // style={{
-              //   display: "inline-flex",
-              //   alignItems: "center",
-              //   justifyContent: "center",
-              //   gap: "6px",
-              //   minHeight: "34px",
-              //   padding: "0 13px",
-              //   borderRadius: "5px",
-              //   background: "#ffffff",
-              //   color: "#000000",
-              //   border: "1px solid #dddddd",
-              //   fontSize: "12px",
-              //   fontWeight: "800",
-              //   textDecoration: "none",
-              //   whiteSpace: "nowrap",
-              // }}
+             
               >
                 <FontAwesome name="newspaper-o" />
                 <span>{t("epaper", "Epaper")}</span>
@@ -509,21 +494,7 @@ const TopBarTwo = () => {
                   fontWeight: "700",
                   whiteSpace: "nowrap",
                 }}
-              // style={{
-              //   display: "inline-flex",
-              //   alignItems: "center",
-              //   justifyContent: "center",
-              //   gap: "6px",
-              //   minHeight: "34px",
-              //   padding: "0 13px",
-              //   borderRadius: "5px",
-              //   background: "#130d0d",
-              //   color: "#fff",
-              //   fontSize: "12px",
-              //   fontWeight: "800",
-              //   textDecoration: "none",
-              //   whiteSpace: "nowrap",
-              // }}
+           
               >
                 <FontAwesome name="newspaper-o" />
                 <span>{t("gallery", "Gallery")}</span>
@@ -542,27 +513,12 @@ const TopBarTwo = () => {
                   fontWeight: "700",
                   whiteSpace: "nowrap",
                 }}
-              // style={{
-              //   display: "inline-flex",
-              //   alignItems: "center",
-              //   justifyContent: "center",
-              //   gap: "6px",
-              //   minHeight: "34px",
-              //   padding: "0 13px",
-              //   borderRadius: "5px",
-              //   background: "#ffffff",
-              //   color: "#000000",
-              //   border: "1px solid #dddddd",
-              //   fontSize: "12px",
-              //   fontWeight: "800",
-              //   textDecoration: "none",
-              //   whiteSpace: "nowrap",
-              // }}
+            
               >
                 <FontAwesome name="newspaper-o" />
                 <span>{t("subscribe", "Subscribe")}</span>
               </NavLink>
-              {/* YouTube dropdown */}
+             
               <div
                 style={{ position: "relative", flexShrink: 0 }}
                 onMouseEnter={() => setShowYoutubeMenu(true)}

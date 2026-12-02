@@ -119,39 +119,11 @@ const MainMenuTwo = () => {
   const [menuItems, setMenuItems] = useState([]);
   const [sideShow, setSideShow] = useState(false);
 
-  // const getCategoryName = (category) => {
-  //   const lang = i18n.resolvedLanguage || "en";
-
-  //   return (
-  //     category?.translations?.[lang]?.name ||
-  //     category?.translations?.en?.name ||
-  //     category?.name ||
-  //     ""
-  //   );
-  // };
-
-  // useEffect(() => {
-  //   getMenu();
-  // }, [i18n.resolvedLanguage]);
 
   useEffect(() => {
     getMenu();
   }, []);
 
-  // const getMenu = async () => {
-  //   try {
-  //     const language = i18n.resolvedLanguage || "en";
-
-  //     const res = await fetch(`${API}/api/categories/menu?lang=${language}`);
-  //     const data = await res.json();
-
-  //     if (data.success) {
-  //       setMenuItems(data.data || []);
-  //     }
-  //   } catch (error) {
-  //     console.error("Menu Error:", error);
-  //   }
-  // };
 
   const getMenu = async () => {
     try {
@@ -258,7 +230,7 @@ const MainMenuTwo = () => {
                                   {parent.name}
                                 </NavLink>
 
-                                {/* Child Categories */}
+
                                 <ul className="dropdown-menu" role="menu">
                                   {children.map((child) => (
                                     <li key={child._id}>
@@ -276,8 +248,6 @@ const MainMenuTwo = () => {
                                 to={`/category/${parent._id}`}
                                 className="menu-dropdown"
                               >
-                                {/* {parent.name} */}
-                                {/* {getCategoryName(parent)} */}
                                 {parent.name}
                               </NavLink>
                             )}
@@ -285,15 +255,24 @@ const MainMenuTwo = () => {
                         );
                       })}
 
-                      {/* MORE */}
+
                       {moreMenus.length > 0 && (
                         <li className="nav-item dropdown">
-                          <NavLink
+                          {/* <NavLink
                             to="#"
                             onClick={(e) => e.preventDefault()}
                             className="menu-dropdown"
                           >
                             {t("more")}
+                            <FontAwesome name="angle-down" />
+                          </NavLink> */}
+
+                          <NavLink
+                            to="#"
+                            onClick={(e) => e.preventDefault()}
+                            className="menu-dropdown"
+                          >
+                            अधिक
                             <FontAwesome name="angle-down" />
                           </NavLink>
 
@@ -312,13 +291,13 @@ const MainMenuTwo = () => {
                                     {parent.name}
                                   </NavLink>
 
-                                  {/* Children inside More */}
+
                                   {children.length > 0 && (
                                     <ul className="dropdown-menu">
                                       {children.map((child) => (
                                         <li key={child._id}>
                                           <NavLink to={`/category/${child._id}`}>
-                                            {/* {child.name} */}
+
                                             {child.name}
                                           </NavLink>
                                         </li>

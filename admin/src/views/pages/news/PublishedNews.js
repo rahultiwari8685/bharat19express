@@ -40,7 +40,7 @@ const PublishedNews = () => {
 
   const [categoryList, setCategoryList] = useState([])
 
-    const loginInfo = JSON.parse(secureLocalStorage.getItem('logininfo') || '{}')
+  const loginInfo = JSON.parse(secureLocalStorage.getItem('logininfo') || '{}')
 
   const userRole = loginInfo.role || ''
 
@@ -70,12 +70,6 @@ const PublishedNews = () => {
       // 1 month ago date
       const oneMonthAgo = new Date()
       oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1)
-
-      // const filteredNews = (data.data || []).filter((item) => {
-      //   const newsDate = new Date(item.createdAt)
-
-      //   return item.type === 1 && newsDate >= oneMonthAgo
-      // })
 
       const currentUserId = String(loginInfo?.user?.id || '')
 
@@ -347,24 +341,17 @@ const PublishedNews = () => {
                       </CButton>
                     )}
 
-                 {String(userRole) === '1' && (
-  <CButton
-    size="sm"
-    color="danger"
-    className="rounded-pill px-3 shadow-sm fw-semibold"
-    onClick={() => handleDelete(news._id)}
-  >
-    <CIcon icon={cilTrash} /> Delete
-  </CButton>
-)}
-                    {/* <CButton
-                      size="sm"
-                      color="danger"
-                      className="rounded-pill px-3 shadow-sm fw-semibold"
-                      onClick={() => handleDelete(news._id)}
-                    >
-                      <CIcon icon={cilTrash} /> Delete
-                    </CButton> */}
+                    {String(userRole) === '1' && (
+                      <CButton
+                        size="sm"
+                        color="danger"
+                        className="rounded-pill px-3 shadow-sm fw-semibold"
+                        onClick={() => handleDelete(news._id)}
+                      >
+                        <CIcon icon={cilTrash} /> Delete
+                      </CButton>
+                    )}
+                   
                   </CTableDataCell>
                 </CTableRow>
               )

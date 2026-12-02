@@ -138,7 +138,6 @@ const LayoutTheme2 = ({ children }) => {
 
       {children}
 
-      {/* Footer Boundary */}
       <div id="b19-footer-boundary">
         <FooterAreaTwo />
       </div>

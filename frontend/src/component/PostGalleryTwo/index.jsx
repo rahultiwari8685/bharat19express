@@ -14,7 +14,6 @@ const PostGalleryTwo = () => {
 
   const API = "https://api.bharat19express.com";
 
-  // Uttar Pradesh category ID
   const UP_CATEGORY_ID = "6ab5133ae0146bb0a4a80e48";
   const NATIONAL_CATEGORY_ID = "6ab3e06740046655dd2db1e5";
 
