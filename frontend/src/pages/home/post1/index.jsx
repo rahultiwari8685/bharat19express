@@ -155,9 +155,10 @@ function Post1() {
     ? `${API}/uploads/images/${news.thumbnail}`
     : "https://bharat19express.com/default-news-image.jpg";
 
-  const cleanContent = news?.content
-    ?.replace(/style="[^"]*"/g, "")
-    ?.replace(/<p><br><\/p>/g, "");
+const cleanContent = (news?.content || "")
+    .replace(/style="[^"]*"/gi, "")
+    .replace(/<p><br\s*\/?><\/p>/gi, "")
+    .replace(/&nbsp;|&#160;|\u00A0/gi, " ");
 
   const getYoutubeId = (url) => {
     if (!url) return "";
@@ -776,6 +777,99 @@ const handleInstagramShare = async () => {
 .article-content li{
     margin-bottom:10px;
 }
+
+/* Fix article content overflow */
+.article-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+/* Fix long URLs and social media links */
+.article-content a {
+    max-width: 100%;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    white-space: normal !important;
+    text-decoration: none;
+    color: #168bdf;
+}
+
+/* Fix paragraphs containing links */
+.article-content p:has(a) {
+    text-align: start !important;
+    text-justify: none !important;
+    word-spacing: normal !important;
+    letter-spacing: normal;
+}
+
+/* Fix social links inside lists */
+.article-content li {
+    text-align: start !important;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+/* Mobile responsive article content */
+@media (max-width: 767px) {
+
+    .article-content {
+        width: 100%;
+        max-width: 100%;
+        font-size: 16px;
+        line-height: 1.8;
+        text-align: start !important;
+        text-justify: none !important;
+    }
+
+    .article-content p {
+        font-size: 16px;
+        line-height: 1.8;
+        text-align: start !important;
+        text-justify: none !important;
+        margin-bottom: 15px;
+        word-spacing: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    .article-content a {
+        font-size: 15px;
+        line-height: 1.6;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+        white-space: normal !important;
+    }
+
+    .article-content h1 {
+        font-size: 28px;
+    }
+
+    .article-content h2 {
+        font-size: 24px;
+    }
+
+    .article-content h3 {
+        font-size: 21px;
+    }
+
+    .article-content h4 {
+        font-size: 18px;
+    }
+
+    .article-content ul,
+    .article-content ol {
+        padding-inline-start: 20px;
+        max-width: 100%;
+    }
+
+    .article-content li {
+        margin-bottom: 12px;
+    }
+}
+
+
 `}</style>
     </>
   );

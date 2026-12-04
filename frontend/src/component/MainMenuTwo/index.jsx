@@ -54,62 +54,92 @@ const mainMenuResponsiveCSS = `
 
 
 
-  @media (max-width: 767px) {
+@media (max-width: 991px) {
+
+    .main-menu {
+        width: 100%;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
     .main-menu > .main-nav {
-      width: 100%;
+        width: 100%;
+        height: auto !important;
+        min-height: 58px;
     }
 
     .main-menu .main-nav > .row {
-      display: flex;
-      align-items: center;
-      margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        min-height: 58px;
+        margin: 0 !important;
     }
 
     .main-menu .main-nav nav.navbar {
-      width: 75%;
-      flex: 0 0 75%;
-      max-width: 75%;
-      padding: 8px 10px !important;
+        position: relative;
+        width: 75%;
+        flex: 0 0 75%;
+        max-width: 75%;
+        min-height: 58px;
+        padding: 8px 10px !important;
+        margin: 0 !important;
     }
 
     .main-menu .site-nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        width: 100%;
+        min-height: 42px;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
     .main-menu .navbar-toggler {
-      display: inline-flex !important;
-      align-items: center;
-      justify-content: center;
-      width: 46px;
-      height: 42px;
-      padding: 8px;
-      margin: 0;
+        position: relative !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 42px;
+        padding: 8px !important;
+        margin: 0 !important;
+        top: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        right: auto !important;
+        transform: none !important;
     }
 
     .main-menu .main-nav > .row > .col-lg-1 {
-      width: 25%;
-      flex: 0 0 25%;
-      max-width: 25%;
-      padding: 0 10px;
+        width: 25%;
+        flex: 0 0 25%;
+        max-width: 25%;
+        padding: 0 10px;
     }
 
     .main-menu .date3 {
-      justify-content: center !important;
-      gap: 0 !important;
+        justify-content: center !important;
+        align-items: center;
+        gap: 0 !important;
+        margin: 0 !important;
     }
 
     .main-menu .date3 a {
-      width: 42px !important;
-      height: 42px !important;
+        width: 42px !important;
+        height: 42px !important;
     }
 
     .main-menu .navbar-responsive-collapse {
-      display: none !important;
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
     }
-  }
+}
 `;
 
 const MainMenuTwo = () => {
@@ -319,12 +349,12 @@ const MainMenuTwo = () => {
                     </ul>
                   </div>
 
-                  <SidebarMenu
+                  {/* <SidebarMenu
                     className="themeBlue"
                     sideShow={sideShow}
                     setSideShow={setSideShow}
                     menus={menuItems}
-                  />
+                  /> */}
                 </div>
               </nav>
               <div

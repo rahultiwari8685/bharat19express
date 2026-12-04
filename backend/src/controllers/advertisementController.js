@@ -1,8 +1,5 @@
 import Advertisement from "../models/Advertisement.js";
 
-// ===============================
-// Create Advertisement
-// ===============================
 export const createAdvertisement = async (req, res) => {
   try {
     const {
@@ -51,9 +48,6 @@ export const createAdvertisement = async (req, res) => {
   }
 };
 
-// ===============================
-// Get All Advertisements
-// ===============================
 export const getAllAdvertisements = async (req, res) => {
   try {
     const advertisements = await Advertisement.find().sort({
@@ -72,9 +66,6 @@ export const getAllAdvertisements = async (req, res) => {
   }
 };
 
-// ===============================
-// Get Single Advertisement
-// ===============================
 export const getAdvertisement = async (req, res) => {
   try {
     const advertisement = await Advertisement.findById(req.params.id);
@@ -98,9 +89,7 @@ export const getAdvertisement = async (req, res) => {
   }
 };
 
-// ===============================
-// Update Advertisement
-// ===============================
+
 export const updateAdvertisement = async (req, res) => {
   try {
     const {
@@ -163,9 +152,7 @@ export const updateAdvertisement = async (req, res) => {
   }
 };
 
-// ===============================
-// Delete Advertisement
-// ===============================
+
 export const deleteAdvertisement = async (req, res) => {
   try {
     const advertisement = await Advertisement.findByIdAndDelete(req.params.id);
@@ -189,9 +176,7 @@ export const deleteAdvertisement = async (req, res) => {
   }
 };
 
-// ===============================
-// Change Status
-// ===============================
+
 export const changeStatus = async (req, res) => {
   try {
     const advertisement = await Advertisement.findById(req.params.id);
@@ -220,9 +205,7 @@ export const changeStatus = async (req, res) => {
   }
 };
 
-// ===============================
-// Get Advertisement By Position
-// ===============================
+
 export const getAdvertisementsByPosition = async (req, res) => {
   try {
     const advertisements = await Advertisement.find({
@@ -244,9 +227,7 @@ export const getAdvertisementsByPosition = async (req, res) => {
   }
 };
 
-// ===============================
-// Increase View Count
-// ===============================
+
 export const increaseView = async (req, res) => {
   try {
     await Advertisement.findByIdAndUpdate(req.params.id, {
@@ -266,9 +247,7 @@ export const increaseView = async (req, res) => {
   }
 };
 
-// ===============================
-// Increase Click Count
-// ===============================
+
 export const increaseClick = async (req, res) => {
   try {
     await Advertisement.findByIdAndUpdate(req.params.id, {
