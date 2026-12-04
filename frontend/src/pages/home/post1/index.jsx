@@ -52,7 +52,6 @@ function Post1() {
   const [news, setNews] = useState(null);
   const { t, i18n } = useTranslation();
   const [banners, setBanners] = useState({});
-
   const [canEditNews, setCanEditNews] = useState(false);
 
   useEffect(() => {
@@ -215,28 +214,6 @@ const handleInstagramShare = async () => {
   }
 };
 
-
-  // const handleInstagramShare = async () => {
-  //   // Open Instagram
-  //   window.open(
-  //     "https://www.instagram.com/",
-  //     "_blank",
-  //     "noopener,noreferrer"
-  //   );
-
-  //   try {
-  //     await navigator.clipboard.writeText(
-  //       `${shareTitle}\n${shareUrl}`
-  //     );
-
-  //     await increaseShare();
-
-  //     alert("News link copied! You can now share it on Instagram.");
-  //   } catch (error) {
-  //     console.error("Instagram share error:", error);
-  //     alert("Unable to copy news link. Please copy it manually.");
-  //   }
-  // };
 
   const increaseView = async (id) => {
     try {
@@ -820,15 +797,16 @@ const handleInstagramShare = async () => {
         max-width: 100%;
         font-size: 16px;
         line-height: 1.8;
-        text-align: start !important;
-        text-justify: none !important;
+        text-align: justify !important;
+        text-justify: inter-word !important;
     }
 
     .article-content p {
         font-size: 16px;
         line-height: 1.8;
-        text-align: start !important;
-        text-justify: none !important;
+        text-align: justify !important;
+        text-justify: inter-word !important;
+        text-align-last: start;
         margin-bottom: 15px;
         word-spacing: normal !important;
         overflow-wrap: anywhere;

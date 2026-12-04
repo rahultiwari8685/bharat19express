@@ -6,9 +6,7 @@ import { useTranslation } from "react-i18next";
 
 const mainMenuResponsiveCSS = `
 
-  /* =====================================
-     DESKTOP NAVIGATION
-  ===================================== */
+
 
   .b19-desktop-menu .main-nav > .row {
     min-height: 48px;
@@ -59,9 +57,6 @@ const mainMenuResponsiveCSS = `
     display: none !important;
   }
 
-  /* =====================================
-     MOBILE AND TABLET NAVIGATION
-  ===================================== */
 
   @media (max-width: 991.98px) {
 
@@ -227,9 +222,6 @@ const MainMenuTwo = () => {
   const [menuItems, setMenuItems] = useState([]);
   const [sideShow, setSideShow] = useState(false);
 
-  /* =====================================
-     FETCH MENU CATEGORIES
-  ===================================== */
 
   useEffect(() => {
     getMenu();
@@ -255,13 +247,11 @@ const MainMenuTwo = () => {
     }
   };
 
-  /* Parent categories */
 
   const parentMenus = menuItems.filter(
     (item) => item.parentCategory === null
   );
 
-  /* Child categories */
 
   const getChildren = (parentId) => {
     return menuItems.filter(
@@ -269,11 +259,8 @@ const MainMenuTwo = () => {
     );
   };
 
-  /* First 8 categories */
 
   const visibleMenus = parentMenus.slice(0, 8);
-
-  /* Remaining categories */
 
   const moreMenus = parentMenus.slice(8);
 
@@ -283,9 +270,6 @@ const MainMenuTwo = () => {
 
       <div className="container b19-navigation-container">
 
-        {/* =====================================
-            DESKTOP NAVIGATION
-        ===================================== */}
 
         <div className="main-menu b19-desktop-menu">
 
@@ -525,13 +509,7 @@ const MainMenuTwo = () => {
 
         </div>
 
-        {/* =====================================
-            INDEPENDENT MOBILE NAVIGATION
-        ===================================== */}
-
         <div className="b19-mobile-menu">
-
-          {/* Mobile Hamburger Button */}
 
           <button
             type="button"
@@ -543,7 +521,6 @@ const MainMenuTwo = () => {
             <FontAwesome name="bars" />
           </button>
 
-          {/* Mobile Search Button */}
 
           <NavLink
             to="/search"
@@ -557,11 +534,6 @@ const MainMenuTwo = () => {
         </div>
 
       </div>
-
-      {/* =====================================
-          SIDEBAR MENU
-          Outside both navigation containers
-      ===================================== */}
 
       {sideShow && (
         <SidebarMenu
