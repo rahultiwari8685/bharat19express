@@ -644,6 +644,65 @@ export const updateNews = async (req, res) => {
       });
     }
 
+    // Determine final news status
+const finalType =
+  type !== undefined
+    ? Number(type)
+    : Number(news.type);
+
+// Validate news status
+if (![1, 2, 3].includes(finalType)) {
+  return res.status(400).json({
+    status: false,
+    message: "Invalid news status",
+  });
+}
+
+// Preserve existing scheduled date
+let scheduledDate = news.scheduledAt || null;
+
+// Scheduled news
+if (finalType === 3) {
+  if (scheduledAt !== undefined) {
+    if (!scheduledAt || typeof scheduledAt !== "string") {
+      return res.status(400).json({
+        status: false,
+        message: "Schedule date and time is required",
+      });
+    }
+
+    // Require an explicit timezone
+    if (!/(Z|[+-]\d{2}:\d{2})$/i.test(scheduledAt)) {
+      return res.status(400).json({
+        status: false,
+        message: "Schedule date must include a timezone",
+      });
+    }
+
+    scheduledDate = new Date(scheduledAt);
+  }
+
+  if (
+    !scheduledDate ||
+    Number.isNaN(new Date(scheduledDate).getTime())
+  ) {
+    return res.status(400).json({
+      status: false,
+      message: "Invalid schedule date and time",
+    });
+  }
+
+  if (new Date(scheduledDate).getTime() <= Date.now()) {
+    return res.status(400).json({
+      status: false,
+      message: "Schedule date must be in the future",
+    });
+  }
+} else {
+  // Clear schedule for published or draft news
+  scheduledDate = null;
+}
+
     let categories = [];
 
     try {
@@ -687,11 +746,7 @@ export const updateNews = async (req, res) => {
 
     console.log("========================================");
 
-    let scheduledDate = null;
-
-    if (scheduledAt) {
-      scheduledDate = new Date(new Date(scheduledAt).getTime() - 19800000);
-    }
+  
 
     news.title = title || "";
 
@@ -712,13 +767,15 @@ export const updateNews = async (req, res) => {
       news.slug = slug.trim();
     }
 
-    if (type !== undefined) {
-      news.type = Number(type);
 
-      news.isScheduled = Number(type) === 3;
-    }
+news.type = finalType;
 
-    news.scheduledAt = scheduledDate;
+
+news.isScheduled = finalType === 3;
+
+
+news.scheduledAt =
+  finalType === 3 ? scheduledDate : null;
 
     if (req.file) {
       news.thumbnail = req.file.filename;
@@ -1130,7 +1187,6 @@ export const increaseView = async (req, res) => {
   }
 };
 
-
 export const getMostViewedLast24Hours = async (req, res) => {
   try {
     const limit = Math.min(
@@ -1206,8 +1262,6 @@ export const getMostViewedLast24Hours = async (req, res) => {
     });
   }
 };
-
-
 
 export const getTrendingNews = async (req, res) => {
   try {

@@ -26,6 +26,34 @@ import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Editor } from '@tinymce/tinymce-react'
 
+// const schema = yup.object().shape({
+//   title: yup.string().required('Hindi Title is required'),
+
+//   subtitle: yup.string().required('Hindi Subtitle is required'),
+
+//   videoType: yup.string().required('News type is required'),
+
+//   type: yup.string().required('News status is required'),
+
+//   slug: yup.string().required('Slug is required'),
+// })
+
+
+const toISTDateTimeLocal = (value) => {
+  if (!value) return ''
+
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) return ''
+
+  const istDate = new Date(
+    date.getTime() + 330 * 60 * 1000
+  )
+
+  return istDate.toISOString().slice(0, 16)
+}
+
+
 const schema = yup.object().shape({
   title: yup.string().required('Hindi Title is required'),
 
@@ -36,21 +64,38 @@ const schema = yup.object().shape({
   type: yup.string().required('News status is required'),
 
   slug: yup.string().required('Slug is required'),
+
+  scheduleDate: yup.string().when('type', {
+    is: '3',
+    then: (schema) =>
+      schema
+        .required('Schedule date and time is required')
+        .test(
+          'future-date',
+          'Schedule date and time must be in the future',
+          (value) => {
+            if (!value) return false
+
+            const date = new Date(value + '+05:30')
+
+            return (
+              !Number.isNaN(date.getTime()) &&
+              date.getTime() > Date.now()
+            )
+          },
+        ),
+    otherwise: (schema) => schema.notRequired(),
+  }),
 })
 
 const UpdateNews = () => {
   const { id } = useParams()
 
   const navigate = useNavigate()
-
   const [editingNews, setEditingNews] = useState(null)
-
   const [categoriesList, setCategoryList] = useState([])
-
   const [content, setContent] = useState('')
-
   const [loading, setLoading] = useState(false)
-
   const [loginInfo, setLoginInfo] = useState(null)
 
   const postPermission = String(
@@ -71,6 +116,19 @@ const UpdateNews = () => {
   } = useForm({
     resolver: yupResolver(schema),
 
+    // defaultValues: {
+    //   title: '',
+    //   subtitle: '',
+    //   categories: [],
+    //   videoType: '',
+    //   type: '',
+    //   slug: '',
+    //   youtubeUrl: '',
+    //   videoFile: null,
+    //   thumbnail: null,
+    //   thumbnailCaption: '',
+    // },
+
     defaultValues: {
       title: '',
       subtitle: '',
@@ -82,7 +140,10 @@ const UpdateNews = () => {
       videoFile: null,
       thumbnail: null,
       thumbnailCaption: '',
+      scheduleDate: '',
     },
+
+
   })
 
   const formDataValues = watch()
@@ -219,9 +280,33 @@ const UpdateNews = () => {
 
       setEditingNews(selected)
 
-      /*
-       * Fill form with Hindi source.
-       */
+
+
+      // reset({
+      //   title: selected.title || '',
+
+      //   subtitle: selected.subtitle || '',
+
+      //   slug: selected.slug || '',
+
+      //   type: selected.type !== undefined && selected.type !== null ? String(selected.type) : '',
+
+      //   videoType:
+      //     selected.videoType !== undefined && selected.videoType !== null
+      //       ? String(selected.videoType)
+      //       : '',
+
+      //   youtubeUrl: selected.youtubeUrl || '',
+
+      //   categories: Array.isArray(selected.categories)
+      //     ? selected.categories.map((category) => category?._id || category?.id || category)
+      //     : [],
+
+      //   videoFile: null,
+
+      //   thumbnail: null,
+      //   thumbnailCaption: selected.thumbnailCaption || '',
+      // })
 
       reset({
         title: selected.title || '',
@@ -230,29 +315,40 @@ const UpdateNews = () => {
 
         slug: selected.slug || '',
 
-        type: selected.type !== undefined && selected.type !== null ? String(selected.type) : '',
+        type:
+          selected.type !== undefined &&
+            selected.type !== null
+            ? String(selected.type)
+            : '',
+
+        scheduleDate: toISTDateTimeLocal(
+          selected.scheduledAt
+        ),
 
         videoType:
-          selected.videoType !== undefined && selected.videoType !== null
+          selected.videoType !== undefined &&
+            selected.videoType !== null
             ? String(selected.videoType)
             : '',
 
         youtubeUrl: selected.youtubeUrl || '',
 
         categories: Array.isArray(selected.categories)
-          ? selected.categories.map((category) => category?._id || category?.id || category)
+          ? selected.categories.map(
+            (category) =>
+              category?._id ||
+              category?.id ||
+              category
+          )
           : [],
 
         videoFile: null,
 
         thumbnail: null,
-        thumbnailCaption: selected.thumbnailCaption || '',
-      })
 
-      /*
-       * Because the API request uses lang=hi,
-       * selected.content is Hindi content.
-       */
+        thumbnailCaption:
+          selected.thumbnailCaption || '',
+      })
 
       let hindiContent = selected.content || ''
 
@@ -344,27 +440,33 @@ const UpdateNews = () => {
 
       formData.append('sub_title', data.subtitle || '')
 
-      /*
-       * News type
-       */
+
 
       formData.append('video_type', data.videoType || '')
 
-      /*
-       * Status
-       */
+
 
       formData.append('type', data.type || '')
 
-      /*
-       * Slug
-       */
+      // Update scheduled publication date
+      if (
+        data.type === '3' &&
+        data.scheduleDate &&
+        postPermission !== '1'
+      ) {
+        const scheduledDate = new Date(
+          data.scheduleDate + '+05:30'
+        )
+
+        formData.append(
+          'scheduleDate',
+          scheduledDate.toISOString()
+        )
+      }
 
       formData.append('slug', data.slug || '')
 
-      /*
-       * Categories
-       */
+
 
       formData.append('categories', JSON.stringify(data.categories || []))
       formData.append('thumbnailCaption', data.thumbnailCaption || '')
@@ -654,9 +756,43 @@ const UpdateNews = () => {
                 </CCol>
               </CRow>
 
-              {/* ===================================================
-                  YOUTUBE URL
-              ==================================================== */}
+              {/* SCHEDULE DATE AND TIME */}
+
+              {formDataValues.type === '3' && (
+                <CRow className="mb-3">
+                  <CCol md={6}>
+                    <CFormInput
+                      type="datetime-local"
+                      label="Schedule Date & Time (IST)"
+                      min={toISTDateTimeLocal(new Date())}
+                      {...register('scheduleDate')}
+                      readOnly={postPermission === '1'}
+                      invalid={!!errors.scheduleDate}
+                      onChange={(event) => {
+                        setValue(
+                          'scheduleDate',
+                          event.target.value,
+                          {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                          }
+                        )
+                      }}
+                    />
+
+                    {errors.scheduleDate && (
+                      <small className="text-danger">
+                        {errors.scheduleDate.message}
+                      </small>
+                    )}
+
+                    <small className="text-muted d-block mt-2">
+                      News will be scheduled for the selected
+                      date and time (IST).
+                    </small>
+                  </CCol>
+                </CRow>
+              )}
 
               {formDataValues.videoType === '1' && (
                 <CFormInput
