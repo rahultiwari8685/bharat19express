@@ -26,17 +26,6 @@ import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Editor } from '@tinymce/tinymce-react'
 
-// const schema = yup.object().shape({
-//   title: yup.string().required('Hindi Title is required'),
-
-//   subtitle: yup.string().required('Hindi Subtitle is required'),
-
-//   videoType: yup.string().required('News type is required'),
-
-//   type: yup.string().required('News status is required'),
-
-//   slug: yup.string().required('Slug is required'),
-// })
 
 
 const toISTDateTimeLocal = (value) => {
@@ -115,19 +104,6 @@ const UpdateNews = () => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(schema),
-
-    // defaultValues: {
-    //   title: '',
-    //   subtitle: '',
-    //   categories: [],
-    //   videoType: '',
-    //   type: '',
-    //   slug: '',
-    //   youtubeUrl: '',
-    //   videoFile: null,
-    //   thumbnail: null,
-    //   thumbnailCaption: '',
-    // },
 
     defaultValues: {
       title: '',
@@ -446,23 +422,32 @@ const UpdateNews = () => {
 
 
 
-      formData.append('type', data.type || '')
+formData.append('type', data.type || '')
 
-      // Update scheduled publication date
-      if (
-        data.type === '3' &&
-        data.scheduleDate &&
-        postPermission !== '1'
-      ) {
-        const scheduledDate = new Date(
-          data.scheduleDate + '+05:30'
-        )
+// Update scheduled publication date
+if (data.type === '3' && postPermission !== '1') {
+  if (!data.scheduleDate) {
+    toast.error('Please select schedule date and time')
+    return
+  }
 
-        formData.append(
-          'scheduleDate',
-          scheduledDate.toISOString()
-        )
-      }
+  const scheduledDate = new Date(
+    data.scheduleDate + '+05:30'
+  )
+
+  if (
+    Number.isNaN(scheduledDate.getTime()) ||
+    scheduledDate.getTime() <= Date.now()
+  ) {
+    toast.error('Schedule date must be in the future')
+    return
+  }
+
+  formData.append(
+    'scheduledAt',
+    scheduledDate.toISOString()
+  )
+}
 
       formData.append('slug', data.slug || '')
 
@@ -635,10 +620,6 @@ const UpdateNews = () => {
                 </CCol>
               </CRow>
 
-              {/* ===================================================
-                  CATEGORIES
-              ==================================================== */}
-
               <CRow className="mb-3">
                 <CCol md={12}>
                   <p className="mb-2">Select Categories</p>
@@ -679,10 +660,6 @@ const UpdateNews = () => {
                 </CCol>
               </CRow>
 
-              {/* ===================================================
-                  NEWS STATUS / NEWS TYPE
-              ==================================================== */}
-
               <CRow className="mb-3 mt-2">
 
                 {postPermission !== '1' && (
@@ -708,28 +685,7 @@ const UpdateNews = () => {
                     )}
                   </CCol>
                 )}
-                {/* <CCol md={6}>
-                  <CFormSelect
-                    label="Type"
-                    {...register('type')}
-                    value={formDataValues.type}
-                    onChange={(event) =>
-                      setValue('type', event.target.value, {
-                        shouldDirty: true,
-                      })
-                    }
-                  >
-                    <option value="">Select Type</option>
-
-                    <option value="1">Published</option>
-
-                    <option value="2">Draft</option>
-
-                    <option value="3">Scheduled</option>
-                  </CFormSelect>
-
-                  {errors.type && <small className="text-danger">{errors.type.message}</small>}
-                </CCol> */}
+            
 
                 <CCol md={6}>
                   <CFormSelect
@@ -756,7 +712,7 @@ const UpdateNews = () => {
                 </CCol>
               </CRow>
 
-              {/* SCHEDULE DATE AND TIME */}
+
 
               {formDataValues.type === '3' && (
                 <CRow className="mb-3">
@@ -803,10 +759,6 @@ const UpdateNews = () => {
                   className="mb-4"
                 />
               )}
-
-              {/* ===================================================
-                  HINDI CONTENT
-              ==================================================== */}
 
               {formDataValues.videoType === '2' && (
                 <>
@@ -877,9 +829,6 @@ const UpdateNews = () => {
                     />
                   </div>
 
-                  {/* =================================================
-                      THUMBNAIL
-                  ================================================== */}
 
                   <CCol md={12} className="mb-4">
                     <CFormInput
@@ -935,9 +884,6 @@ const UpdateNews = () => {
                 </>
               )}
 
-              {/* ===================================================
-                  ACTION BUTTON
-              ==================================================== */}
 
               <div className="d-flex justify-content-end mt-4">
                 <CButton color="primary" type="submit" disabled={loading}>
@@ -949,9 +895,6 @@ const UpdateNews = () => {
         </CCard>
       </CCol>
 
-      {/* =============================================================
-          LIVE PREVIEW
-      ============================================================= */}
 
       {formDataValues.videoType === '1' && (
         <CCol lg={4}>
