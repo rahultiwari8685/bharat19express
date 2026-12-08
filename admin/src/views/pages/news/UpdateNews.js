@@ -398,21 +398,10 @@ const UpdateNews = () => {
     try {
       const formData = new FormData()
 
-      /*
-       * News ID
-       */
 
       formData.append('id', id)
 
-      /*
-       * Hindi source title
-       */
-
       formData.append('title', data.title || '')
-
-      /*
-       * Hindi source subtitle
-       */
 
       formData.append('sub_title', data.subtitle || '')
 
@@ -422,32 +411,32 @@ const UpdateNews = () => {
 
 
 
-formData.append('type', data.type || '')
+      formData.append('type', data.type || '')
 
-// Update scheduled publication date
-if (data.type === '3' && postPermission !== '1') {
-  if (!data.scheduleDate) {
-    toast.error('Please select schedule date and time')
-    return
-  }
+      // Update scheduled publication date
+      if (data.type === '3' && postPermission !== '1') {
+        if (!data.scheduleDate) {
+          toast.error('Please select schedule date and time')
+          return
+        }
 
-  const scheduledDate = new Date(
-    data.scheduleDate + '+05:30'
-  )
+        const scheduledDate = new Date(
+          data.scheduleDate + '+05:30'
+        )
 
-  if (
-    Number.isNaN(scheduledDate.getTime()) ||
-    scheduledDate.getTime() <= Date.now()
-  ) {
-    toast.error('Schedule date must be in the future')
-    return
-  }
+        if (
+          Number.isNaN(scheduledDate.getTime()) ||
+          scheduledDate.getTime() <= Date.now()
+        ) {
+          toast.error('Schedule date must be in the future')
+          return
+        }
 
-  formData.append(
-    'scheduledAt',
-    scheduledDate.toISOString()
-  )
-}
+        formData.append(
+          'scheduledAt',
+          scheduledDate.toISOString()
+        )
+      }
 
       formData.append('slug', data.slug || '')
 
@@ -685,7 +674,7 @@ if (data.type === '3' && postPermission !== '1') {
                     )}
                   </CCol>
                 )}
-            
+
 
                 <CCol md={6}>
                   <CFormSelect
