@@ -186,8 +186,48 @@ export const createNews = async (req, res) => {
 
     let scheduledDate = null;
 
-    if (scheduledAt) {
-      scheduledDate = new Date(new Date(scheduledAt).getTime() - 19800000);
+    if (Number(type) === 3) {
+      if (!scheduledAt || typeof scheduledAt !== "string") {
+        return res.status(400).json({
+          status: false,
+          message: "Schedule date and time is required",
+        });
+      }
+
+      const dateValue = scheduledAt.trim();
+
+      // Support both IST datetime-local and ISO UTC values
+      const hasTimezone = /(Z|[+-]\d{2}:\d{2})$/i.test(
+        dateValue
+      );
+
+      const isLocalDateTime =
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?$/.test(
+          dateValue
+        );
+
+      if (!hasTimezone && !isLocalDateTime) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid schedule date format",
+        });
+      }
+
+      scheduledDate = new Date(
+        hasTimezone
+          ? dateValue
+          : `${dateValue}+05:30`
+      );
+
+      if (
+        Number.isNaN(scheduledDate.getTime()) ||
+        scheduledDate.getTime() <= Date.now()
+      ) {
+        return res.status(400).json({
+          status: false,
+          message: "Schedule date must be valid and in the future",
+        });
+      }
     }
 
     const existingNews = await News.findOne({
@@ -219,15 +259,6 @@ export const createNews = async (req, res) => {
     }
 
     console.log("========================================");
-
-    // console.log("Generating automatic translations...");
-
-    // const translations = await generateGoogleTranslations({
-    //   title,
-    //   subtitle: sub_titconsole.log("Generating automatic translations...");
-
-  
-    console.log("========================================");
     console.log("Generating automatic translations...");
 
     let translations = {};
@@ -241,7 +272,6 @@ export const createNews = async (req, res) => {
     } catch (translationError) {
       console.error("Translation failed:", translationError.message);
 
-      // Allow news creation even if translation fails
       translations = {};
     }
 
@@ -272,14 +302,18 @@ export const createNews = async (req, res) => {
 
       youtubeUrl: youtube_url || "",
 
-      type: Number(type),
+    type: Number(type),
 
-      scheduledAt: scheduledDate,
+scheduledAt: scheduledDate,
 
-      isScheduled: Number(type) === 3,
+isScheduled: Number(type) === 3,
 
-      thumbnail: req.file?.filename || "",
-      thumbnailCaption: thumbnailCaption || '',
+publishedAt: Number(type) === 1
+  ? new Date()
+  : null,
+
+thumbnail: req.file?.filename || "",
+thumbnailCaption: thumbnailCaption || "",
     });
 
     if (Number(createdNews.type) === 1) {
@@ -335,57 +369,6 @@ export const createNews = async (req, res) => {
   }
 };
 
-// export const getNews = async (req, res) => {
-//   try {
-//     const { page = 1, limit } = req.query;
-
-//     const lang = getLanguage(req);
-
-//     const query = {
-//       type: 1,
-//     };
-
-//     let newsQuery = News.find(query)
-//       .populate("author", "name email")
-//       .populate("categories", "name slug")
-//       .sort({
-//         createdAt: -1,
-//       });
-
-//     if (limit) {
-//       const pageNumber = parseInt(page);
-
-//       const limitNumber = parseInt(limit);
-
-//       newsQuery = newsQuery
-//         .skip((pageNumber - 1) * limitNumber)
-//         .limit(limitNumber);
-//     }
-
-//     const news = await newsQuery;
-
-//     const translatedNews = news.map((item) => applyTranslation(item, lang));
-
-//     const total = await News.countDocuments(query);
-
-//     return res.status(200).json({
-//       status: true,
-
-//       total,
-
-//       totalPages: limit ? Math.ceil(total / parseInt(limit)) : 1,
-
-//       data: translatedNews,
-//     });
-//   } catch (error) {
-//     console.error("Get News Error:", error);
-
-//     return res.status(500).json({
-//       status: false,
-//       message: error.message,
-//     });
-//   }
-// };
 
 export const getNews = async (req, res) => {
   try {
@@ -513,9 +496,22 @@ export const getNews = async (req, res) => {
       dateFilter.$lte = endDate;
     }
 
-    if (Object.keys(dateFilter).length > 0) {
-      query.createdAt = dateFilter;
-    }
+if (Object.keys(dateFilter).length > 0) {
+  query.$and = [
+    ...(query.$and || []),
+    {
+      $or: [
+        {
+          publishedAt: dateFilter,
+        },
+        {
+          publishedAt: null,
+          createdAt: dateFilter,
+        },
+      ],
+    },
+  ];
+}
 
     // Count filtered news
     const total = await News.countDocuments(query);
@@ -532,10 +528,11 @@ export const getNews = async (req, res) => {
     let newsQuery = News.find(query)
       .populate("author", "name email")
       .populate("categories", "name slug")
-      .sort({
-        createdAt: -1,
-        _id: -1,
-      });
+    .sort({
+  publishedAt: -1,
+  createdAt: -1,
+  _id: -1,
+});
 
     // Server-side pagination
     if (limitNumber) {
@@ -567,7 +564,6 @@ export const getNews = async (req, res) => {
     });
   }
 };
-
 
 export const getAllDraftNews = async (req, res) => {
   try {
@@ -826,64 +822,66 @@ export const updateNews = async (req, res) => {
       });
     }
 
+    const previousType = Number(news.type);
+
     // Determine final news status
-const finalType =
-  type !== undefined
-    ? Number(type)
-    : Number(news.type);
+    const finalType =
+      type !== undefined
+        ? Number(type)
+        : Number(news.type);
 
-// Validate news status
-if (![1, 2, 3].includes(finalType)) {
-  return res.status(400).json({
-    status: false,
-    message: "Invalid news status",
-  });
-}
-
-// Preserve existing scheduled date
-let scheduledDate = news.scheduledAt || null;
-
-// Scheduled news
-if (finalType === 3) {
-  if (scheduledAt !== undefined) {
-    if (!scheduledAt || typeof scheduledAt !== "string") {
+    // Validate news status
+    if (![1, 2, 3].includes(finalType)) {
       return res.status(400).json({
         status: false,
-        message: "Schedule date and time is required",
+        message: "Invalid news status",
       });
     }
 
-    // Require an explicit timezone
-    if (!/(Z|[+-]\d{2}:\d{2})$/i.test(scheduledAt)) {
-      return res.status(400).json({
-        status: false,
-        message: "Schedule date must include a timezone",
-      });
+    // Preserve existing scheduled date
+    let scheduledDate = news.scheduledAt || null;
+
+    // Scheduled news
+    if (finalType === 3) {
+      if (scheduledAt !== undefined) {
+        if (!scheduledAt || typeof scheduledAt !== "string") {
+          return res.status(400).json({
+            status: false,
+            message: "Schedule date and time is required",
+          });
+        }
+
+        // Require an explicit timezone
+        if (!/(Z|[+-]\d{2}:\d{2})$/i.test(scheduledAt)) {
+          return res.status(400).json({
+            status: false,
+            message: "Schedule date must include a timezone",
+          });
+        }
+
+        scheduledDate = new Date(scheduledAt);
+      }
+
+      if (
+        !scheduledDate ||
+        Number.isNaN(new Date(scheduledDate).getTime())
+      ) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid schedule date and time",
+        });
+      }
+
+      if (new Date(scheduledDate).getTime() <= Date.now()) {
+        return res.status(400).json({
+          status: false,
+          message: "Schedule date must be in the future",
+        });
+      }
+    } else {
+      // Clear schedule for published or draft news
+      scheduledDate = null;
     }
-
-    scheduledDate = new Date(scheduledAt);
-  }
-
-  if (
-    !scheduledDate ||
-    Number.isNaN(new Date(scheduledDate).getTime())
-  ) {
-    return res.status(400).json({
-      status: false,
-      message: "Invalid schedule date and time",
-    });
-  }
-
-  if (new Date(scheduledDate).getTime() <= Date.now()) {
-    return res.status(400).json({
-      status: false,
-      message: "Schedule date must be in the future",
-    });
-  }
-} else {
-  // Clear schedule for published or draft news
-  scheduledDate = null;
-}
 
     let categories = [];
 
@@ -928,7 +926,7 @@ if (finalType === 3) {
 
     console.log("========================================");
 
-  
+
 
     news.title = title || "";
 
@@ -949,15 +947,25 @@ if (finalType === 3) {
       news.slug = slug.trim();
     }
 
-
+// Update publication status
 news.type = finalType;
 
-
+// Update scheduling status
 news.isScheduled = finalType === 3;
 
-
+// Save scheduled date
 news.scheduledAt =
   finalType === 3 ? scheduledDate : null;
+
+// Record actual publication time
+if (finalType === 1 && previousType !== 1) {
+  news.publishedAt = new Date();
+}
+
+// Reset publication date when moved to draft or scheduled
+if (finalType === 2 || finalType === 3) {
+  news.publishedAt = null;
+}
 
     if (req.file) {
       news.thumbnail = req.file.filename;
@@ -965,7 +973,7 @@ news.scheduledAt =
 
     await news.save();
 
-    if (Number(news.type) === 1) {
+  if (finalType === 1 && previousType !== 1) {
       console.log("================================");
 
       console.log("Sending Notification...");
@@ -1230,105 +1238,6 @@ export const autoSaveNews = async (req, res) => {
     });
   }
 };
-
-// export const increaseView = async (req, res) => {
-//   try {
-//     const { id } = req.params;
-
-//     await News.findByIdAndUpdate(id, {
-//       $inc: {
-//         views: 1,
-//       },
-//     });
-
-//     return res.json({
-//       status: true,
-//     });
-//   } catch (error) {
-//     return res.status(500).json({
-//       status: false,
-//       message: error.message,
-//     });
-//   }
-// };
-
-
-// export const increaseView = async (req, res) => {
-//   try {
-//     const { id } = req.params;
-
-//     const news = await News.findByIdAndUpdate(
-//       id,
-//       {
-//         $inc: { views: 1 },
-//       },
-//       { new: true }
-//     );
-
-//     if (!news) {
-//       return res.status(404).json({
-//         status: false,
-//         message: "News not found",
-//       });
-//     }
-
-//     // Save this individual view with its timestamp
-//     await NewsView.create({
-//       newsId: news._id,
-//       viewedAt: new Date(),
-//     });
-
-//     return res.json({
-//       status: true,
-//       message: "View counted successfully",
-//     });
-//   } catch (error) {
-//     console.error("Increase View Error:", error);
-
-//     return res.status(500).json({
-//       status: false,
-//       message: error.message,
-//     });
-//   }
-// };
-
-
-// export const increaseView = async (req, res) => {
-//   try {
-//     const { id } = req.params;
-
-//     const news = await News.findByIdAndUpdate(
-//       id,
-//       { $inc: { views: 1 } },
-//       { new: true }
-//     );
-
-//     if (!news) {
-//       return res.status(404).json({
-//         status: false,
-//         message: "News not found",
-//       });
-//     }
-
-//     await NewsView.create({
-//       newsId: news._id,
-//       viewerId: req.userId || null,
-//       viewedAt: new Date(),
-//     });
-
-//     return res.json({
-//       status: true,
-//       message: "View counted successfully",
-//     });
-//   } catch (error) {
-//     console.error("Increase View Error:", error);
-
-//     return res.status(500).json({
-//       status: false,
-//       message: "Unable to count view",
-//     });
-//   }
-// };
 
 
 export const increaseView = async (req, res) => {

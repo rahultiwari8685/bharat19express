@@ -30,30 +30,19 @@ const PublishedNews = () => {
   const navigate = useNavigate()
   const [searchText, setSearchText] = useState('')
   const [userList, setUserList] = useState([])
-
-
-
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(0)
   const [totalNews, setTotalNews] = useState(0)
   const [loading, setLoading] = useState(true)
   const [reloadKey, setReloadKey] = useState(0)
-
   const itemsPerPage = 30
-
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedAuthor, setSelectedAuthor] = useState('')
-
   const [categoryList, setCategoryList] = useState([])
-
   const loginInfo = JSON.parse(secureLocalStorage.getItem('logininfo') || '{}')
-
   const userRole = loginInfo.role || ''
-
-
-
   const postPermission = String(
     loginInfo?.user?.post_permission ??
     loginInfo?.post_permission ??
@@ -61,9 +50,7 @@ const PublishedNews = () => {
   ).trim()
 
   console.log('User role from storage:', userRole)
-
   const token = loginInfo?.token
-
   const currentUserId = String(
     loginInfo?.user?.id ||
     loginInfo?.user?._id ||
@@ -88,17 +75,14 @@ const PublishedNews = () => {
           recent: '1',
         })
 
-        // Search filter
         if (searchText.trim()) {
           params.set('search', searchText.trim())
         }
 
-        // Category filter
         if (selectedCategory) {
           params.set('category', selectedCategory)
         }
 
-        // Author filter
         if (String(userRole) === '3') {
           if (!currentUserId) {
             throw new Error('User ID is missing')
@@ -109,7 +93,6 @@ const PublishedNews = () => {
           params.set('author', selectedAuthor)
         }
 
-        // Date filters
         if (fromDate) {
           params.set('fromDate', fromDate)
         }
@@ -154,7 +137,6 @@ const PublishedNews = () => {
         if (controller.signal.aborted) return
 
         console.error('Error fetching news:', error)
-
         setNewsList([])
         setTotalNews(0)
         setTotalPages(0)
@@ -167,7 +149,6 @@ const PublishedNews = () => {
       }
     }
 
-    // Avoid excessive API calls while typing
     const timer = setTimeout(fetchNews, 300)
 
     return () => {
@@ -407,7 +388,9 @@ const PublishedNews = () => {
               <CTableHeaderCell scope="col">Title</CTableHeaderCell>
               <CTableHeaderCell scope="col">Category</CTableHeaderCell>
               <CTableHeaderCell scope="col">Author</CTableHeaderCell>
-              <CTableHeaderCell scope="col">Date & Time</CTableHeaderCell>
+             <CTableHeaderCell scope="col">
+  Published Date & Time
+</CTableHeaderCell>
               <CTableHeaderCell>Views</CTableHeaderCell>
               <CTableHeaderCell scope="col">Action</CTableHeaderCell>
             </CTableRow>
@@ -475,7 +458,9 @@ const PublishedNews = () => {
                   <CTableDataCell> {news.author?.name || 'N/A'}</CTableDataCell>
 
                   <CTableDataCell>
-                    {new Date(news.createdAt).toLocaleString('en-IN', {
+                 {new Date(
+  news.publishedAt || news.createdAt
+).toLocaleString('en-IN', {
                       timeZone: 'Asia/Kolkata',
                       day: '2-digit',
                       month: 'short',

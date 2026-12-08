@@ -98,6 +98,11 @@ const newsSchema = new mongoose.Schema(
       default: null,
     },
 
+    publishedAt: {
+      type: Date,
+      default: null,
+    },
+
     views: {
       type: Number,
       default: 0,
@@ -128,16 +133,34 @@ const newsSchema = new mongoose.Schema(
       default: "",
     },
     thumbnailCaption: {
-  type: String,
-  default: '',
-  trim: true,
-},
+      type: String,
+      default: '',
+      trim: true,
+    },
   },
   {
     timestamps: true,
   },
 );
 
-newsSchema.index({ title: 1, author: 1 }, { unique: true });
+newsSchema.index(
+  { title: 1, author: 1 },
+  { unique: true }
+);
+
+// Faster automatic scheduled publishing
+newsSchema.index({
+  type: 1,
+  isScheduled: 1,
+  scheduledAt: 1,
+});
+
+// Faster published news sorting
+newsSchema.index({
+  type: 1,
+  publishedAt: -1,
+  createdAt: -1,
+  _id: -1,
+});
 
 export default mongoose.model("News", newsSchema);
