@@ -298,10 +298,33 @@ const News = () => {
 
     setLoading(true)
 
-    if (data.type === '3' && !data.scheduledAt) {
-      toast.error('Please select schedule date & time')
-      setLoading(false)
-      return
+    let scheduledDate = null
+
+    if (String(data.type) === '3') {
+      if (!data.scheduledAt) {
+        toast.error('Please select schedule date & time')
+        setLoading(false)
+        return
+      }
+
+      // Convert selected IST time into UTC
+      scheduledDate = new Date(
+        `${data.scheduledAt}+05:30`
+      )
+
+      // Validate schedule date
+      if (Number.isNaN(scheduledDate.getTime())) {
+        toast.error('Invalid schedule date & time')
+        setLoading(false)
+        return
+      }
+
+      // Schedule must be in the future
+      if (scheduledDate.getTime() <= Date.now()) {
+        toast.error('Schedule date must be in the future')
+        setLoading(false)
+        return
+      }
     }
 
     const formData = new FormData()
@@ -312,9 +335,12 @@ const News = () => {
     formData.append('type', data.type)
     formData.append('slug', data.slug)
     formData.append('author', author)
-
-    formData.append('scheduledAt', data.scheduledAt || '')
-
+    if (String(data.type) === '3' && scheduledDate) {
+      formData.append(
+        'scheduledAt',
+        scheduledDate.toISOString()
+      )
+    }
     formData.append('categories', JSON.stringify(data.categories))
     formData.append('translations', JSON.stringify(getTranslationsPayload(data, content)))
 
@@ -378,7 +404,7 @@ const News = () => {
           categories: [],
           videoType: '2',
           type: '2',
-
+          scheduledAt: '',
           youtubeUrl: '',
           thumbnail: null,
         })
@@ -395,8 +421,16 @@ const News = () => {
         toast.error(result.message || 'Failed to save news')
       }
     } catch (error) {
-      toast.error(error.message || 'Something went wrong while saving news')
-    } finally {
+      console.error('Save News Error:', error)
+
+      toast.error(
+        error.response?.data?.message ||
+        error.message ||
+        'Something went wrong while saving news'
+      )
+    }
+
+    finally {
       setLoading(false)
       setUploadProgress(0)
     }
@@ -500,9 +534,13 @@ const News = () => {
                 <CCol md={6}>
                   <CFormInput
                     type="datetime-local"
-                    label="Schedule Publish"
+                    label="Schedule Publish (IST)"
                     {...register('scheduledAt')}
                   />
+
+                  <small className="text-muted">
+                    Select date and time in Indian Standard Time (IST).
+                  </small>
                 </CCol>
               </CRow>
 
