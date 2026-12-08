@@ -388,9 +388,9 @@ const PublishedNews = () => {
               <CTableHeaderCell scope="col">Title</CTableHeaderCell>
               <CTableHeaderCell scope="col">Category</CTableHeaderCell>
               <CTableHeaderCell scope="col">Author</CTableHeaderCell>
-             <CTableHeaderCell scope="col">
-  Published Date & Time
-</CTableHeaderCell>
+              <CTableHeaderCell scope="col">
+                Published Date & Time
+              </CTableHeaderCell>
               <CTableHeaderCell>Views</CTableHeaderCell>
               <CTableHeaderCell scope="col">Action</CTableHeaderCell>
             </CTableRow>
@@ -447,7 +447,6 @@ const PublishedNews = () => {
                       {news.title}
                     </a>
                   </CTableDataCell>
-                  {/* <CTableDataCell>{news.title}</CTableDataCell> */}
 
                   <CTableDataCell>
                     {news.categories && news.categories.length > 0
@@ -458,9 +457,9 @@ const PublishedNews = () => {
                   <CTableDataCell> {news.author?.name || 'N/A'}</CTableDataCell>
 
                   <CTableDataCell>
-                 {new Date(
-  news.publishedAt || news.createdAt
-).toLocaleString('en-IN', {
+                    {new Date(
+                      news.publishedAt || news.createdAt
+                    ).toLocaleString('en-IN', {
                       timeZone: 'Asia/Kolkata',
                       day: '2-digit',
                       month: 'short',

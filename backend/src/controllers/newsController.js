@@ -302,18 +302,18 @@ export const createNews = async (req, res) => {
 
       youtubeUrl: youtube_url || "",
 
-    type: Number(type),
+      type: Number(type),
 
-scheduledAt: scheduledDate,
+      scheduledAt: scheduledDate,
 
-isScheduled: Number(type) === 3,
+      isScheduled: Number(type) === 3,
 
-publishedAt: Number(type) === 1
-  ? new Date()
-  : null,
+      publishedAt: Number(type) === 1
+        ? new Date()
+        : null,
 
-thumbnail: req.file?.filename || "",
-thumbnailCaption: thumbnailCaption || "",
+      thumbnail: req.file?.filename || "",
+      thumbnailCaption: thumbnailCaption || "",
     });
 
     if (Number(createdNews.type) === 1) {
@@ -496,22 +496,22 @@ export const getNews = async (req, res) => {
       dateFilter.$lte = endDate;
     }
 
-if (Object.keys(dateFilter).length > 0) {
-  query.$and = [
-    ...(query.$and || []),
-    {
-      $or: [
+    if (Object.keys(dateFilter).length > 0) {
+      query.$and = [
+        ...(query.$and || []),
         {
-          publishedAt: dateFilter,
+          $or: [
+            {
+              publishedAt: dateFilter,
+            },
+            {
+              publishedAt: null,
+              createdAt: dateFilter,
+            },
+          ],
         },
-        {
-          publishedAt: null,
-          createdAt: dateFilter,
-        },
-      ],
-    },
-  ];
-}
+      ];
+    }
 
     // Count filtered news
     const total = await News.countDocuments(query);
@@ -528,11 +528,11 @@ if (Object.keys(dateFilter).length > 0) {
     let newsQuery = News.find(query)
       .populate("author", "name email")
       .populate("categories", "name slug")
-    .sort({
-  publishedAt: -1,
-  createdAt: -1,
-  _id: -1,
-});
+      .sort({
+        publishedAt: -1,
+        createdAt: -1,
+        _id: -1,
+      });
 
     // Server-side pagination
     if (limitNumber) {
@@ -947,25 +947,25 @@ export const updateNews = async (req, res) => {
       news.slug = slug.trim();
     }
 
-// Update publication status
-news.type = finalType;
+    // Update publication status
+    news.type = finalType;
 
-// Update scheduling status
-news.isScheduled = finalType === 3;
+    // Update scheduling status
+    news.isScheduled = finalType === 3;
 
-// Save scheduled date
-news.scheduledAt =
-  finalType === 3 ? scheduledDate : null;
+    // Save scheduled date
+    news.scheduledAt =
+      finalType === 3 ? scheduledDate : null;
 
-// Record actual publication time
-if (finalType === 1 && previousType !== 1) {
-  news.publishedAt = new Date();
-}
+    // Record actual publication time
+    if (finalType === 1 && previousType !== 1) {
+      news.publishedAt = new Date();
+    }
 
-// Reset publication date when moved to draft or scheduled
-if (finalType === 2 || finalType === 3) {
-  news.publishedAt = null;
-}
+    // Reset publication date when moved to draft or scheduled
+    if (finalType === 2 || finalType === 3) {
+      news.publishedAt = null;
+    }
 
     if (req.file) {
       news.thumbnail = req.file.filename;
@@ -973,7 +973,7 @@ if (finalType === 2 || finalType === 3) {
 
     await news.save();
 
-  if (finalType === 1 && previousType !== 1) {
+    if (finalType === 1 && previousType !== 1) {
       console.log("================================");
 
       console.log("Sending Notification...");
