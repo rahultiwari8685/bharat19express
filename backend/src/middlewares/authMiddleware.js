@@ -106,6 +106,31 @@ export const verifyUser = async (req, res, next) => {
   }
 };
 
+export const requireAdmin = (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required",
+    });
+  }
+
+  if (String(req.user.role) !== "1") {
+    return res.status(403).json({
+      success: false,
+      message: "Admin access required",
+    });
+  }
+
+  if (String(req.user.user_status) !== "1") {
+    return res.status(403).json({
+      success: false,
+      message: "User account is not active",
+    });
+  }
+
+  next();
+};
+
 export const optionalViewAuth = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;

@@ -1,5 +1,6 @@
 import React from 'react'
 import GalleryManager from './views/pages/galleryManager/GalleryManager'
+import CareerApplications from './views/pages/career/CareerApplications'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const News = React.lazy(() => import('./views/pages/news/News'))
@@ -35,6 +36,11 @@ const routes = [
   { path: '/siteSetting', name: 'Site Setting', element: SiteSetting },
   { path: '/gallery', name: 'Gallery', element: GalleryManager },
   { path: '/subscriber', name: 'Subscriber', element: Subscriber },
+  {
+  path: '/career-applications',
+  name: 'Career Applications',
+  element: CareerApplications,
+},
   // { path: '/plans', name: 'Plans', element: Plans },
 
   { path: '/subscription', name: 'Subscription', element: Subscriptions },

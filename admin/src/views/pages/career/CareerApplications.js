@@ -1,0 +1,1035 @@
+import React, { useEffect, useState } from 'react'
+
+import {
+  CCard,
+  CCardBody,
+  CCardHeader,
+  CTable,
+  CTableBody,
+  CTableDataCell,
+  CTableHead,
+  CTableHeaderCell,
+  CTableRow,
+  CButton,
+  CPagination,
+  CPaginationItem,
+  CFormInput,
+  CFormSelect,
+  CSpinner,
+  CAlert,
+  CModal,
+  CModalHeader,
+  CModalTitle,
+  CModalBody,
+  CModalFooter,
+} from '@coreui/react'
+
+import setting from '../../../setting.json'
+import secureLocalStorage from 'react-secure-storage'
+
+const API = `${setting.api.replace(/\/+$/, '')}/api/careers/admin/applications`
+
+const itemsPerPage = 10
+
+const statuses = [
+  'pending',
+  'reviewing',
+  'shortlisted',
+  'selected',
+  'rejected',
+]
+
+const statusColors = {
+  pending: 'warning',
+  reviewing: 'info',
+  shortlisted: 'primary',
+  selected: 'success',
+  rejected: 'danger',
+}
+
+const positionNames = {
+  'state-bureau-chief': 'State Bureau Chief',
+  'division-incharge': 'Division Incharge',
+  'district-bureau-chief': 'District Bureau Chief',
+  'district-reporter': 'District Reporter',
+  'tehsil-reporter': 'Tehsil Reporter',
+  'block-reporter': 'Block Reporter',
+  'rural-reporter': 'Rural Reporter',
+  'video-reporter': 'Video Reporter',
+  'freelance-writer': 'Freelance Writer',
+  photojournalist: 'Photojournalist',
+}
+
+
+// Format date in Indian timezone
+const formatDate = (value) => {
+  if (!value) return '-'
+
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) return '-'
+
+  return date.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  })
+}
+
+
+// API request with admin token
+const apiRequest = async (url, options = {}) => {
+  const storedLogin =
+    secureLocalStorage.getItem('logininfo')
+
+  const loginInfo =
+    typeof storedLogin === 'string'
+      ? JSON.parse(storedLogin)
+      : storedLogin
+
+  const token = loginInfo?.token
+
+  if (!token) {
+    throw new Error('Please log in as administrator')
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  const result = await response.json().catch(() => null)
+
+  if (!response.ok || !result?.success) {
+    throw new Error(
+      result?.message ||
+        `Request failed: ${response.status}`,
+    )
+  }
+
+  return result
+}
+
+
+// Validate previous work link
+const getValidLink = (value) => {
+  if (!value) return ''
+
+  try {
+    const url = new URL(value)
+
+    return ['http:', 'https:'].includes(url.protocol)
+      ? url.href
+      : ''
+  } catch {
+    return ''
+  }
+}
+
+
+const CareerApplications = () => {
+  const [applications, setApplications] = useState([])
+
+  const [searchText, setSearchText] = useState('')
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [total, setTotal] = useState(0)
+
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  // Details modal states
+  const [selectedId, setSelectedId] = useState('')
+  const [application, setApplication] = useState(null)
+  const [selectedStatus, setSelectedStatus] = useState('')
+
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailError, setDetailError] = useState('')
+  const [saving, setSaving] = useState(false)
+
+
+  // ===============================
+  // FETCH PAGINATED APPLICATIONS
+  // ===============================
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    const fetchApplications = async () => {
+      try {
+        setLoading(true)
+        setError('')
+
+        const params = new URLSearchParams({
+          page: String(currentPage),
+          limit: String(itemsPerPage),
+          search,
+          status: statusFilter,
+        })
+
+        const result = await apiRequest(
+          `${API}?${params.toString()}`,
+          {
+            signal: controller.signal,
+          },
+        )
+
+        if (controller.signal.aborted) return
+
+        setApplications(result.data || [])
+
+        setTotal(result.pagination?.total || 0)
+
+        setTotalPages(
+          result.pagination?.totalPages || 1,
+        )
+
+        if (
+          result.pagination?.page &&
+          result.pagination.page !== currentPage
+        ) {
+          setCurrentPage(result.pagination.page)
+        }
+
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(
+            err.message ||
+              'Unable to load career applications',
+          )
+
+          setApplications([])
+          setTotal(0)
+          setTotalPages(1)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchApplications()
+
+    return () => controller.abort()
+
+  }, [currentPage, search, statusFilter, refreshKey])
+
+
+  // ===============================
+  // FETCH APPLICATION DETAILS
+  // ===============================
+
+  useEffect(() => {
+    if (!selectedId) return
+
+    const controller = new AbortController()
+
+    const fetchDetails = async () => {
+      try {
+        setDetailLoading(true)
+        setDetailError('')
+        setApplication(null)
+
+        const result = await apiRequest(
+          `${API}/${selectedId}`,
+          {
+            signal: controller.signal,
+          },
+        )
+
+        if (controller.signal.aborted) return
+
+        setApplication(result.data)
+
+        setSelectedStatus(
+          result.data.status || 'pending',
+        )
+
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setDetailError(err.message)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setDetailLoading(false)
+        }
+      }
+    }
+
+    fetchDetails()
+
+    return () => controller.abort()
+
+  }, [selectedId])
+
+
+  // ===============================
+  // UPDATE APPLICATION STATUS
+  // ===============================
+
+  const updateStatus = async () => {
+    if (
+      !application ||
+      !selectedStatus ||
+      saving ||
+      selectedStatus === application.status
+    ) {
+      return
+    }
+
+    try {
+      setSaving(true)
+      setDetailError('')
+      setSuccess('')
+
+      const result = await apiRequest(
+        `${API}/${selectedId}/status`,
+        {
+          method: 'PATCH',
+
+          body: JSON.stringify({
+            status: selectedStatus,
+          }),
+        },
+      )
+
+      setSuccess(result.message)
+
+      setSelectedId('')
+      setApplication(null)
+
+      setRefreshKey((value) => value + 1)
+
+    } catch (err) {
+      setDetailError(
+        err.message ||
+          'Unable to update application status',
+      )
+    } finally {
+      setSaving(false)
+    }
+  }
+
+
+  // Search applications
+  const handleSearch = (event) => {
+    event.preventDefault()
+
+    setSearch(searchText.trim())
+
+    setCurrentPage(1)
+  }
+
+
+  // Open details modal
+  const viewDetails = (id) => {
+    setApplication(null)
+    setSelectedStatus('')
+    setDetailError('')
+    setDetailLoading(true)
+    setSelectedId(id)
+  }
+
+
+  // Close details modal
+  const closeModal = () => {
+    if (saving) return
+
+    setSelectedId('')
+    setApplication(null)
+    setDetailError('')
+  }
+
+
+  // Pagination numbers
+  const paginationPages = [
+    ...new Set([
+      1,
+      currentPage - 2,
+      currentPage - 1,
+      currentPage,
+      currentPage + 1,
+      currentPage + 2,
+      totalPages,
+    ]),
+  ]
+    .filter(
+      (page) => page >= 1 && page <= totalPages,
+    )
+    .sort((a, b) => a - b)
+
+  const workLink = getValidLink(application?.workLink)
+
+
+  return (
+    <CCard className="shadow-sm border-0 rounded-4">
+
+      {/* PAGE HEADER */}
+
+      <CCardHeader className="bg-dark text-white px-4 py-3">
+
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+          <h5 className="mb-0 fw-bold">
+            Career Applications
+          </h5>
+
+          <div className="d-flex align-items-center gap-2">
+
+            <span className="small">
+              Total: {total}
+            </span>
+
+            <CButton
+              color="light"
+              size="sm"
+              disabled={loading}
+              onClick={() =>
+                setRefreshKey((value) => value + 1)
+              }
+            >
+              Refresh
+            </CButton>
+
+          </div>
+
+        </div>
+
+      </CCardHeader>
+
+
+      <CCardBody>
+
+        {/* SEARCH AND FILTER */}
+
+        <form
+          className="row g-2 mb-3"
+          onSubmit={handleSearch}
+        >
+
+          <div className="col-md-7">
+
+            <CFormInput
+              type="search"
+              placeholder="Search by name, phone, district or position..."
+              value={searchText}
+              maxLength={100}
+              onChange={(e) =>
+                setSearchText(e.target.value)
+              }
+            />
+
+          </div>
+
+          <div className="col-md-3">
+
+            <CFormSelect
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value)
+                setCurrentPage(1)
+              }}
+            >
+
+              <option value="">
+                All Status
+              </option>
+
+              {statuses.map((status) => (
+                <option
+                  key={status}
+                  value={status}
+                >
+                  {status.charAt(0).toUpperCase() +
+                    status.slice(1)}
+                </option>
+              ))}
+
+            </CFormSelect>
+
+          </div>
+
+          <div className="col-md-2">
+
+            <CButton
+              type="submit"
+              color="primary"
+              className="w-100"
+            >
+              Search
+            </CButton>
+
+          </div>
+
+        </form>
+
+
+        {/* ERROR MESSAGE */}
+
+        {error && (
+          <CAlert
+            color="danger"
+            dismissible
+            onClose={() => setError('')}
+          >
+            {error}
+          </CAlert>
+        )}
+
+
+        {/* SUCCESS MESSAGE */}
+
+        {success && (
+          <CAlert
+            color="success"
+            dismissible
+            onClose={() => setSuccess('')}
+          >
+            {success}
+          </CAlert>
+        )}
+
+
+        {/* LOADING */}
+
+        {loading ? (
+
+          <div className="text-center py-5">
+
+            <CSpinner color="primary" />
+
+            <div className="mt-2">
+              Loading applications...
+            </div>
+
+          </div>
+
+        ) : (
+
+          <>
+
+            {/* APPLICATION TABLE */}
+
+            <CTable
+              align="middle"
+              hover
+              responsive
+              bordered
+            >
+
+              <CTableHead color="light">
+
+                <CTableRow>
+
+                  <CTableHeaderCell>#</CTableHeaderCell>
+
+                  <CTableHeaderCell>
+                    Name
+                  </CTableHeaderCell>
+
+                  <CTableHeaderCell>
+                    Phone
+                  </CTableHeaderCell>
+
+                  <CTableHeaderCell>
+                    State
+                  </CTableHeaderCell>
+
+                  <CTableHeaderCell>
+                    District
+                  </CTableHeaderCell>
+
+                  <CTableHeaderCell>
+                    Position
+                  </CTableHeaderCell>
+
+                  <CTableHeaderCell>
+                    Experience
+                  </CTableHeaderCell>
+
+                  <CTableHeaderCell>
+                    Status
+                  </CTableHeaderCell>
+
+                  <CTableHeaderCell>
+                    Applied Date
+                  </CTableHeaderCell>
+
+                  <CTableHeaderCell>
+                    Action
+                  </CTableHeaderCell>
+
+                </CTableRow>
+
+              </CTableHead>
+
+
+              <CTableBody>
+
+                {applications.length > 0 ? (
+
+                  applications.map((item, index) => (
+
+                    <CTableRow key={item._id}>
+
+                      <CTableDataCell>
+                        {(currentPage - 1) *
+                          itemsPerPage +
+                          index +
+                          1}
+                      </CTableDataCell>
+
+                      <CTableDataCell className="fw-semibold">
+                        {item.name || '-'}
+                      </CTableDataCell>
+
+                      <CTableDataCell>
+                        {item.phone || '-'}
+                      </CTableDataCell>
+
+                      <CTableDataCell>
+                        {item.state || '-'}
+                      </CTableDataCell>
+
+                      <CTableDataCell>
+                        {item.district || '-'}
+                      </CTableDataCell>
+
+                      <CTableDataCell>
+                        {positionNames[item.position] ||
+                          item.position ||
+                          '-'}
+                      </CTableDataCell>
+
+                      <CTableDataCell className="text-capitalize">
+                        {item.experience || '-'}
+                      </CTableDataCell>
+
+                      <CTableDataCell>
+
+                        <span
+                          className={`badge text-capitalize bg-${
+                            statusColors[item.status] ||
+                            'secondary'
+                          } ${
+                            ['pending', 'reviewing'].includes(
+                              item.status,
+                            )
+                              ? 'text-dark'
+                              : ''
+                          }`}
+                        >
+                          {item.status || 'Unknown'}
+                        </span>
+
+                      </CTableDataCell>
+
+                      <CTableDataCell className="text-nowrap">
+                        {formatDate(item.createdAt)}
+                      </CTableDataCell>
+
+                      <CTableDataCell>
+
+                        <CButton
+                          color="primary"
+                          size="sm"
+                          variant="outline"
+                          className="text-nowrap"
+                          onClick={() =>
+                            viewDetails(item._id)
+                          }
+                        >
+                          View Details
+                        </CButton>
+
+                      </CTableDataCell>
+
+                    </CTableRow>
+
+                  ))
+
+                ) : (
+
+                  <CTableRow>
+
+                    <CTableDataCell
+                      colSpan={10}
+                      className="text-center py-4"
+                    >
+                      {error
+                        ? 'Unable to load applications'
+                        : 'No career applications found'}
+                    </CTableDataCell>
+
+                  </CTableRow>
+
+                )}
+
+              </CTableBody>
+
+            </CTable>
+
+
+            {/* RECORD COUNT */}
+
+            {total > 0 && (
+              <div className="small text-muted">
+
+                Showing{' '}
+                {(currentPage - 1) * itemsPerPage + 1}
+
+                {' - '}
+
+                {Math.min(
+                  currentPage * itemsPerPage,
+                  total,
+                )}
+
+                {' of '}
+
+                {total} applications
+
+              </div>
+            )}
+
+
+            {/* PAGINATION */}
+
+            {totalPages > 1 && (
+
+              <div className="d-flex justify-content-center mt-4">
+
+                <CPagination
+                  className="flex-wrap"
+                  aria-label="Career applications pagination"
+                >
+
+                  <CPaginationItem
+                    disabled={currentPage === 1}
+                    onClick={() =>
+                      setCurrentPage((page) =>
+                        Math.max(1, page - 1),
+                      )
+                    }
+                  >
+                    Previous
+                  </CPaginationItem>
+
+
+                  {paginationPages.map((page, index) => (
+
+                    <React.Fragment key={page}>
+
+                      {index > 0 &&
+                        page -
+                          paginationPages[index - 1] >
+                          1 && (
+
+                          <CPaginationItem disabled>
+                            ...
+                          </CPaginationItem>
+
+                        )}
+
+                      <CPaginationItem
+                        active={currentPage === page}
+                        onClick={() =>
+                          setCurrentPage(page)
+                        }
+                      >
+                        {page}
+                      </CPaginationItem>
+
+                    </React.Fragment>
+
+                  ))}
+
+
+                  <CPaginationItem
+                    disabled={currentPage === totalPages}
+                    onClick={() =>
+                      setCurrentPage((page) =>
+                        Math.min(totalPages, page + 1),
+                      )
+                    }
+                  >
+                    Next
+                  </CPaginationItem>
+
+                </CPagination>
+
+              </div>
+
+            )}
+
+          </>
+
+        )}
+
+      </CCardBody>
+
+
+      {/* ==============================
+            APPLICATION DETAILS MODAL
+          ============================== */}
+
+      <CModal
+        visible={Boolean(selectedId)}
+        size="lg"
+        backdrop={saving ? 'static' : true}
+        keyboard={!saving}
+        onClose={closeModal}
+      >
+
+        <CModalHeader closeButton={!saving}>
+
+          <CModalTitle className="fw-bold">
+            Career Application Details
+          </CModalTitle>
+
+        </CModalHeader>
+
+
+        <CModalBody>
+
+          {detailError && (
+
+            <CAlert color="danger">
+              {detailError}
+            </CAlert>
+
+          )}
+
+
+          {detailLoading ? (
+
+            <div className="text-center py-5">
+
+              <CSpinner color="primary" />
+
+            </div>
+
+          ) : application && (
+
+            <>
+
+              <div className="row g-3">
+
+                {[
+                  ['Application ID', application._id],
+
+                  ['Full Name', application.name],
+
+                  [
+                    'Mobile / WhatsApp',
+                    application.phone,
+                  ],
+
+                  ['State', application.state],
+
+                  ['District', application.district],
+
+                  [
+                    'City / Tehsil / Block',
+                    application.area,
+                  ],
+
+                  [
+                    'Applied Position',
+                    positionNames[application.position] ||
+                      application.position,
+                  ],
+
+                  ['Medium', application.medium],
+
+                  ['Experience', application.experience],
+
+                  [
+                    'Skills',
+                    Array.isArray(application.skills)
+                      ? application.skills.join(', ')
+                      : '-',
+                  ],
+
+                  [
+                    'Applied Date',
+                    formatDate(application.createdAt),
+                  ],
+
+                  [
+                    'Consent',
+                    application.consent
+                      ? 'Accepted'
+                      : 'Not Accepted',
+                  ],
+
+                  [
+                    'Consent Date',
+                    formatDate(application.consentAt),
+                  ],
+
+                ].map(([label, value]) => (
+
+                  <div
+                    className="col-md-6"
+                    key={label}
+                  >
+
+                    <div className="small text-muted">
+                      {label}
+                    </div>
+
+                    <div
+                      className="fw-semibold"
+                      style={{
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {value || '-'}
+                    </div>
+
+                  </div>
+
+                ))}
+
+              </div>
+
+
+              <hr />
+
+
+              {/* NEWS SUGGESTION */}
+
+              <h6 className="fw-bold">
+                News Suggestion
+              </h6>
+
+              <div
+                className="border rounded p-3 mb-3"
+                style={{
+                  whiteSpace: 'pre-wrap',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {application.newsIdea || '-'}
+              </div>
+
+
+              {/* PREVIOUS WORK LINK */}
+
+              <h6 className="fw-bold">
+                Previous Work Link
+              </h6>
+
+              {workLink ? (
+
+                <a
+                  href={workLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {workLink}
+                </a>
+
+              ) : (
+
+                <p>No link provided</p>
+
+              )}
+
+
+              <hr />
+
+
+              {/* UPDATE STATUS */}
+
+              <label
+                htmlFor="application-status"
+                className="fw-bold mb-2"
+              >
+                Application Status
+              </label>
+
+              <CFormSelect
+                id="application-status"
+                value={selectedStatus}
+                disabled={saving}
+                onChange={(e) =>
+                  setSelectedStatus(e.target.value)
+                }
+              >
+
+                {statuses.map((status) => (
+
+                  <option
+                    key={status}
+                    value={status}
+                  >
+                    {status.charAt(0).toUpperCase() +
+                      status.slice(1)}
+                  </option>
+
+                ))}
+
+              </CFormSelect>
+
+            </>
+
+          )}
+
+        </CModalBody>
+
+
+        <CModalFooter>
+
+          <CButton
+            color="secondary"
+            disabled={saving}
+            onClick={closeModal}
+          >
+            Close
+          </CButton>
+
+          <CButton
+            color="primary"
+            disabled={
+              saving ||
+              detailLoading ||
+              !application ||
+              selectedStatus === application?.status
+            }
+            onClick={updateStatus}
+          >
+
+            {saving
+              ? 'Updating...'
+              : 'Update Status'}
+
+          </CButton>
+
+        </CModalFooter>
+
+      </CModal>
+
+    </CCard>
+  )
+}
+
+export default CareerApplications
