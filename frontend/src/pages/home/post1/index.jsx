@@ -177,9 +177,7 @@ function Post1() {
     return <h2 className="text-center mt-5">{t("loading") || "Loading..."}</h2>;
   }
 
-
   const shareUrl = `https://api.bharat19express.com/api/news/share/${news?.slug || ""}`;
-
   const shareTitle = decodeHtmlEntities(news?.title || "");
 
   const shareImage = news?.thumbnail

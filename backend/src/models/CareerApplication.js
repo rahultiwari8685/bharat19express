@@ -1,0 +1,36 @@
+import mongoose from "mongoose";
+import { POSITIONS, MEDIA, EXPERIENCE, SKILLS } from "../utils/careerValidation.js";
+
+const careerApplicationSchema = new mongoose.Schema(
+  {
+    name: { type: String, trim: true, required: true, minlength: 2, maxlength: 100 },
+    phone: { type: String, required: true, match: /^[6-9]\d{9}$/ },
+    state: { type: String, trim: true, required: true, maxlength: 80 },
+    district: { type: String, trim: true, required: true, maxlength: 80 },
+    area: { type: String, trim: true, required: true, maxlength: 100 },
+    position: { type: String, enum: POSITIONS, required: true },
+    medium: { type: String, enum: MEDIA, required: true },
+    experience: { type: String, enum: EXPERIENCE, required: true },
+    skills: {
+      type: [{ type: String, enum: SKILLS }],
+      required: true,
+      validate: { validator: (value) => Array.isArray(value) && value.length > 0, message: "At least one skill is required" },
+    },
+    newsIdea: { type: String, trim: true, required: true, minlength: 10, maxlength: 2000 },
+    workLink: { type: String, trim: true, maxlength: 500, default: "" },
+    consent: { type: Boolean, required: true, validate: (value) => value === true },
+    consentAt: { type: Date, required: true },
+    status: {
+      type: String,
+      enum: ["pending", "reviewing", "shortlisted", "selected", "rejected"],
+      default: "pending",
+    },
+  },
+  { timestamps: true }
+);
+
+careerApplicationSchema.index({ status: 1, createdAt: -1 });
+careerApplicationSchema.index({ district: 1, createdAt: -1 });
+
+export default mongoose.models.CareerApplication ||
+  mongoose.model("CareerApplication", careerApplicationSchema);

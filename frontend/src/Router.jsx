@@ -29,6 +29,7 @@ import EpaperReader from "./pages/homeTwo/epaper/EpaperReader";
 import Gallery from "./pages/homeTwo/Gallery";
 import Privacy from "./pages/homeTwo/privacy";
 import SearchNews from "./pages/homeTwo/searchNews";
+import Career from "./pages/homeTwo/career/Career";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -46,6 +47,8 @@ const router = createBrowserRouter([
       { path: "/register", element: <SubscriberRegister /> },
       { path: "/search", element: <SearchNews /> },
       { path: "/epaper", element: <Epaper /> },
+      { path: "/career", element: <Career /> },
+      
       { path: "/gallery", element: <Gallery /> },
       { path: "/privacy", element: <Privacy /> },
       { path: "/epaper/read/:id", element: <EpaperReader /> },
