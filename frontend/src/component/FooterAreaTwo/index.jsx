@@ -313,21 +313,66 @@ const footerResponsiveCSS = `
   }
 
 
-  /* Tablet responsive layout */
+@media (max-width: 991px) {
 
-  @media (max-width: 991px) {
+  /* Keep footer content inside container */
 
-    .b19-footer-two .contacts3 {
-      grid-template-columns: 1fr !important;
-      gap: 16px !important;
-      margin-top: 20px !important;
-    }
-
-    .b19-footer-two .single_contact3 {
-      width: 100% !important;
-      max-width: 100% !important;
-    }
+  .b19-footer-two > .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+    box-sizing: border-box !important;
   }
+
+  .b19-footer-two > .container > .row {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .b19-footer-two > .container > .row > div {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* Fix contact headings */
+
+  .b19-footer-two .single_contact3 h6 {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    margin-left: 0 !important;
+    position: relative !important;
+  }
+
+  /* Remove existing theme marker positioning */
+
+  .b19-footer-two .single_contact3 h6::after {
+    display: none !important;
+  }
+
+  /* Display blue square inside container */
+
+  .b19-footer-two .single_contact3 h6::before {
+    content: "" !important;
+    display: inline-block !important;
+    position: static !important;
+
+    width: 6px !important;
+    height: 6px !important;
+    flex-shrink: 0 !important;
+
+    background: #2196f3 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+}
 
 
   /* Mobile responsive layout */
