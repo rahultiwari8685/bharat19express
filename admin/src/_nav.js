@@ -108,7 +108,7 @@ export const adminNav = [
   },
   {
     component: CNavItem,
-    name: 'Career Applications',
+    name: 'Career',
     to: '/career-applications',
     icon: <CIcon icon={cilPeople} customClassName="nav-icon" />,
   },
