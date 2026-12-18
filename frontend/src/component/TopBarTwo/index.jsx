@@ -525,25 +525,18 @@ const TopBarTwo = () => {
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  justifyContent: "center",
                   gap: "5px",
-                  background: "#fff",
-                  color: "#b90000",
-                  padding: "4px 10px",
-                  borderRadius: "4px",
+                  color: "#fff",
                   textDecoration: "none",
-                  fontSize: "13px",
+                  fontSize: "14px",
                   fontWeight: "700",
                   whiteSpace: "nowrap",
-                  flexShrink: 0,
                 }}
               >
                 <FontAwesome name="briefcase" />
 
                 <span>
-                  {t("career", i18n.resolvedLanguage === "hi"
-                    ? "करियर"
-                    : "Career")}
+                  {t("career", "करियर")}
                 </span>
               </NavLink>
 
