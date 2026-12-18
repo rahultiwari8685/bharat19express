@@ -16,24 +16,23 @@ import {
   RedditIcon,
   EmailIcon,
 } from "react-share";
-import { FaInstagram } from "react-icons/fa";
+import {
+  FaInstagram,
+  FaFacebookF,
+  FaYoutube,
+  FaLinkedinIn,
+  FaWhatsapp,
+} from "react-icons/fa";
 import WidgetTab from "../../../component/WidgetTab";
 import WidgetTrendingNews from "../../../component/WidgetTrendingNews";
-import NewsLetter from "../../../component/NewsLetter";
-import MostShareWidget from "../../../component/MostShareWidget";
+
 import FollowUs from "../../../component/FollowUs";
 import BannerSection from "../../../component/BannerSection";
-import PostOnePagination from "../../../component/PostOnePagination";
+
 import { useTranslation } from "react-i18next";
-// images
-import banner2 from "../../../assets/img/ad/ad-2.jpg";
-import big2 from "../../../assets/img/post-thumb-4.png";
+
 import author2 from "../../../assets/img/comments-1.png";
-import quote from "../../../assets/img/icon/q.png";
-import quote_1 from "../../../assets/img/post-quote.jpg";
-import big1 from "../../../assets/img/post-thumb-3.jpg";
-import smail1 from "../../../assets/img/post-thumb-2.png";
-import single_post1 from "../../../assets/img/post-thumb-5.png";
+
 import OurBlogSection from "../../../component/OurBlogSection";
 import BlogComment from "../../../component/BlogComment";
 
@@ -53,12 +52,12 @@ function Post1() {
   const { t, i18n } = useTranslation();
   const [banners, setBanners] = useState({});
   const [canEditNews, setCanEditNews] = useState(false);
+  const [siteSettings, setSiteSettings] = useState(null);
 
   useEffect(() => {
     const verifyEditor = async () => {
       try {
-        // This token must be available to the public site.
-        // The admin's secureLocalStorage is not shared across domains.
+
         const token = localStorage.getItem("adminToken");
 
         if (!token) {
@@ -141,6 +140,39 @@ function Post1() {
     getAdvertisements();
   }, []);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const getSiteSettings = async () => {
+      try {
+        const response = await fetch(
+          `${API}/api/site-settings`,
+          {
+            signal: controller.signal,
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Unable to fetch site settings");
+        }
+
+        const result = await response.json();
+
+        if (result.success && result.data) {
+          setSiteSettings(result.data);
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Site Settings Error:", error);
+        }
+      }
+    };
+
+    getSiteSettings();
+
+    return () => controller.abort();
+  }, [API]);
+
   if (!news) {
     return <h2 className="text-center mt-5">{t("loading") || "Loading..."}</h2>;
   }
@@ -154,10 +186,71 @@ function Post1() {
     ? `${API}/uploads/images/${news.thumbnail}`
     : "https://bharat19express.com/default-news-image.jpg";
 
-const cleanContent = (news?.content || "")
+  const cleanContent = (news?.content || "")
     .replace(/style="[^"]*"/gi, "")
     .replace(/<p><br\s*\/?><\/p>/gi, "")
     .replace(/&nbsp;|&#160;|\u00A0/gi, " ");
+
+
+  const getValidSocialUrl = (value) => {
+    if (typeof value !== "string" || !value.trim()) {
+      return "";
+    }
+
+    try {
+      const url = new URL(value.trim());
+
+      return ["http:", "https:"].includes(url.protocol)
+        ? url.href
+        : "";
+    } catch {
+      return "";
+    }
+  };
+
+  const socialLinks = [
+    {
+      key: "facebook",
+      name: "Facebook",
+      icon: <FaFacebookF />,
+      color: "#1877F2",
+    },
+    {
+      key: "instagram",
+      name: "Instagram",
+      icon: <FaInstagram />,
+      color: "#E1306C",
+    },
+    {
+      key: "twitter",
+      name: "Twitter",
+      icon: <span>𝕏</span>,
+      color: "#333333",
+    },
+    {
+      key: "youtube",
+      name: "YouTube",
+      icon: <FaYoutube />,
+      color: "#FF0000",
+    },
+    {
+      key: "linkedin",
+      name: "LinkedIn",
+      icon: <FaLinkedinIn />,
+      color: "#0077B5",
+    },
+    {
+      key: "whatsapp",
+      name: "WhatsApp",
+      icon: <FaWhatsapp />,
+      color: "#16834A",
+    },
+  ]
+    .map((item) => ({
+      ...item,
+      url: getValidSocialUrl(siteSettings?.[item.key]),
+    }))
+    .filter((item) => item.url);
 
   const getYoutubeId = (url) => {
     if (!url) return "";
@@ -181,38 +274,38 @@ const cleanContent = (news?.content || "")
   };
 
 
-const handleInstagramShare = async () => {
-  // Open Instagram in a new tab
-  const instagramWindow = window.open(
-    "https://www.instagram.com/",
-    "_blank"
-  );
-
-  try {
-    const shareText = `${shareTitle}\n${shareUrl}`;
-
-    // Copy news title and URL
-    await navigator.clipboard.writeText(shareText);
-
-    // Increase share count
-    await increaseShare();
-
-    alert(
-      "News title and link copied successfully! Paste them into Instagram."
+  const handleInstagramShare = async () => {
+    // Open Instagram in a new tab
+    const instagramWindow = window.open(
+      "https://www.instagram.com/",
+      "_blank"
     );
 
-    // Keep Instagram open
-    if (!instagramWindow) {
-      window.location.href = "https://www.instagram.com/";
+    try {
+      const shareText = `${shareTitle}\n${shareUrl}`;
+
+      // Copy news title and URL
+      await navigator.clipboard.writeText(shareText);
+
+      // Increase share count
+      await increaseShare();
+
+      alert(
+        "News title and link copied successfully! Paste them into Instagram."
+      );
+
+      // Keep Instagram open
+      if (!instagramWindow) {
+        window.location.href = "https://www.instagram.com/";
+      }
+    } catch (error) {
+      console.error("Instagram share error:", error);
+
+      alert(
+        "Unable to copy automatically. Please copy the news link manually."
+      );
     }
-  } catch (error) {
-    console.error("Instagram share error:", error);
-
-    alert(
-      "Unable to copy automatically. Please copy the news link manually."
-    );
-  }
-};
+  };
 
 
   const increaseView = async (id) => {
@@ -230,7 +323,6 @@ const handleInstagramShare = async () => {
       <div className="archives post post1">
         <BreadCrumb
           className="shadow5 padding-top-10"
-          // title={`${news.categories?.[0]?.name || "News"} / ${news.title}`}
           title={`${news.categories?.[0]?.name || t("latest")} / ${decodeHtmlEntities(news.title)}`}
         />
         <span className="space-10" />
@@ -251,7 +343,7 @@ const handleInstagramShare = async () => {
                 <div className="space-10" />
               </div>
 
-              {/* Author profile + social icons in the same row */}
+
               <div className="author-social-row">
                 <div className="author-social-profile">
                   <div className="author">
@@ -328,26 +420,6 @@ const handleInstagramShare = async () => {
                     <WhatsappIcon size={42} round />
                   </WhatsappShareButton>
 
-                  {/* <button
-                    type="button"
-                    onClick={handleInstagramShare}
-                    aria-label="Share on Instagram"
-                    title="Share on Instagram"
-                    style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: "50%",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      border: "none",
-                      background: "linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5)",
-                      color: "#fff",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <FaInstagram size={25} />
-                  </button> */}
                 </div>
               </div>
 
@@ -379,6 +451,41 @@ const handleInstagramShare = async () => {
                 }}
               />
 
+              {/* Dynamic Social Media Links */}
+
+              {socialLinks.length > 0 && (
+                <div className="news-follow-section">
+
+                  <h4 className="news-follow-heading">
+                    {siteSettings?.siteName || "Bharat 19 Express"} से जुड़ें
+                  </h4>
+
+                  <div className="news-follow-links">
+
+                    {socialLinks.map((item) => (
+                      <a
+                        key={item.key}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="news-follow-button"
+                        style={{
+                          "--social-color": item.color,
+                        }}
+                      >
+                        <span className="news-follow-icon">
+                          {item.icon}
+                        </span>
+
+                        <span>{item.name}</span>
+                      </a>
+                    ))}
+
+                  </div>
+
+                </div>
+              )}
+
               {canEditNews && (
                 <div className="edit-news-wrapper">
                   <a
@@ -391,26 +498,6 @@ const handleInstagramShare = async () => {
                   </a>
                 </div>
               )}
-
-              {/* <div className="tags">
-                <ul className="inline">
-                  <li className="tag_list">
-                    <FontAwesome name="tag" /> {t("categories")}
-                  </li>
-
-                  {news.categories?.map((cat) => (
-                    <li key={cat._id}>
-                      <Link to={`/category/${cat._id}`}>{cat.name}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div> */}
-
-              {/* <div className="space-40" />
-              <div className="border_black" />
-              <div className="space-40" />
-
-              <PostOnePagination newsId={news._id} /> */}
             </div>
 
             <div className="col-md-6 col-lg-4">
@@ -844,6 +931,88 @@ const handleInstagramShare = async () => {
 
     .article-content li {
         margin-bottom: 12px;
+    }
+}
+
+
+
+/* Dynamic News Social Media Section */
+
+.news-follow-section {
+    width: 100%;
+    padding: 16px;
+    margin: 25px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.news-follow-heading {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 14px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.news-follow-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.news-follow-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border: 1px solid var(--social-color);
+    border-radius: 5px;
+    color: var(--social-color) !important;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none !important;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.news-follow-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.news-follow-button:hover {
+    background: var(--social-color);
+    color: #fff !important;
+}
+
+@media (max-width: 767px) {
+    .news-follow-section {
+        padding: 12px;
+        margin: 18px 0;
+    }
+
+    .news-follow-heading {
+        font-size: 16px;
+        margin-bottom: 12px;
+    }
+
+    .news-follow-links {
+        gap: 7px;
+    }
+
+    .news-follow-button {
+        font-size: 13px;
+        padding: 7px 10px;
+        gap: 5px;
+    }
+
+    .news-follow-icon {
+        font-size: 15px;
     }
 }
 
