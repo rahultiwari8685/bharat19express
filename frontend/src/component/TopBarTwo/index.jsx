@@ -7,7 +7,6 @@ import { NavLink } from "react-router-dom";
 import { FaXTwitter } from "react-icons/fa6";
 
 const topBarResponsiveStyles = `
-  /* Keep top bar visible on all screen sizes */
   .topbar {
     display: block !important;
     visibility: visible !important;
@@ -242,18 +241,7 @@ const TopBarTwo = () => {
             boxSizing: "border-box",
           }}
         >
-          {/* <div
-          style={{
-            minHeight: "42px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "8px",
-            flexWrap: "nowrap",
-            width: "100%",
-            boxSizing: "border-box",
-          }}
-        > */}
+      
 
           <div
             className="topbar-inner"
@@ -402,9 +390,6 @@ const TopBarTwo = () => {
 
               <span style={{ opacity: 0.8 }}>|</span>
 
-
-
-
               <span
                 style={{ whiteSpace: "nowrap" }}
                 title={
@@ -450,7 +435,6 @@ const TopBarTwo = () => {
 
             </div>
 
-            {/* RIGHT: Preserve previous header actions */}
             <div
               className="topbar-right"
               style={{
@@ -519,7 +503,6 @@ const TopBarTwo = () => {
                 <span>{t("subscribe", "Subscribe")}</span>
               </NavLink>
 
-              {/* Career Button */}
               <NavLink
                 to="/career"
                 style={{
@@ -659,7 +642,6 @@ const TopBarTwo = () => {
                 </a>
               ))}
 
-              {/* Language selector */}
               <select
                 value={i18n.resolvedLanguage || "hi"}
                 onChange={(e) => changeLanguage(e.target.value)}

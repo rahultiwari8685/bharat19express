@@ -1,7 +1,11 @@
 import React, { useRef, useState } from "react";
+import { getAllStates, getDistricts } from "india-state-district";
 import "./Career.css";
 
 const API = "https://api.bharat19express.com";
+const indianStates = [...getAllStates()].sort(
+    (a, b) => a.name.localeCompare(b.name)
+);
 
 const positions = [
     ["state-bureau-chief", "स्टेट ब्यूरो चीफ", "प्रदेश स्तर"],
@@ -51,6 +55,17 @@ const blankForm = {
 
 export default function Career({ apiBase = API }) {
     const [form, setForm] = useState(blankForm);
+    const selectedState = indianStates.find(
+        (state) => state.name === form.state
+    );
+
+    const districts = selectedState
+        ? [...new Set(getDistricts(selectedState.code))].sort(
+            (a, b) => a.localeCompare(b)
+        )
+        : [];
+
+
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
     const [receipt, setReceipt] = useState("");
@@ -59,9 +74,15 @@ export default function Career({ apiBase = API }) {
 
     const update = (event) => {
         const { name, type, checked, value } = event.target;
+
         setForm((old) => ({
             ...old,
+
             [name]: type === "checkbox" ? checked : value,
+
+            ...(name === "state" && {
+                district: "",
+            }),
         }));
     };
 
@@ -106,6 +127,19 @@ export default function Career({ apiBase = API }) {
 
         submitLock.current = true;
         setSubmitting(true);
+
+        if (!selectedState) {
+            setError("कृपया सही राज्य का चयन करें।");
+            return;
+        }
+
+        if (!form.district || !districts.includes(form.district)) {
+            setError("कृपया चयनित राज्य का सही जनपद चुनें।");
+            return;
+        }
+
+
+
         try {
             const response = await fetch(
                 `${apiBase.replace(/\/+$/, "")}/api/careers/applications`,
@@ -214,11 +248,55 @@ export default function Career({ apiBase = API }) {
                                         <label>मोबाइल एवं WhatsApp नंबर *
                                             <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={update} required maxLength={18} placeholder="10 अंकों का मोबाइल नंबर" />
                                         </label>
-                                        <label>राज्य *
-                                            <input name="state" autoComplete="address-level1" value={form.state} onChange={update} required maxLength={80} placeholder="जैसे उत्तर प्रदेश" />
+                                        <label>
+                                            राज्य *
+
+                                            <select
+                                                name="state"
+                                                autoComplete="address-level1"
+                                                value={form.state}
+                                                onChange={update}
+                                                required
+                                            >
+                                                <option value="">राज्य का चयन करें</option>
+
+                                                {indianStates.map((state) => (
+                                                    <option
+                                                        key={state.code}
+                                                        value={state.name}
+                                                    >
+                                                        {state.name}
+                                                    </option>
+                                                ))}
+                                            </select>
                                         </label>
-                                        <label>जनपद *
-                                            <input name="district" autoComplete="address-level2" value={form.district} onChange={update} required maxLength={80} placeholder="जैसे लखनऊ" />
+
+                                        <label>
+                                            जनपद *
+
+                                            <select
+                                                name="district"
+                                                autoComplete="address-level2"
+                                                value={form.district}
+                                                onChange={update}
+                                                disabled={!form.state}
+                                                required
+                                            >
+                                                <option value="">
+                                                    {!form.state
+                                                        ? "पहले राज्य का चयन करें"
+                                                        : "जनपद का चयन करें"}
+                                                </option>
+
+                                                {districts.map((district) => (
+                                                    <option
+                                                        key={district}
+                                                        value={district}
+                                                    >
+                                                        {district}
+                                                    </option>
+                                                ))}
+                                            </select>
                                         </label>
                                         <label>शहर, तहसील या ब्लॉक *
                                             <input name="area" value={form.area} onChange={update} required maxLength={100} placeholder="अपना कार्यक्षेत्र दर्ज करें" />
