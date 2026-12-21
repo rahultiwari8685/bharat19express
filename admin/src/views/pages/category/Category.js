@@ -32,12 +32,30 @@ import CIcon from '@coreui/icons-react'
 import toast from 'react-hot-toast'
 
 const schema = yup.object().shape({
-  name: yup.string().required('Name is required'),
-  parent: yup.string().required('Phone is required'),
-  meta_title: yup.string().required('Meta Title is required'),
-  meta_desc: yup.string().required('Meta Description is required'),
-})
+  name: yup
+    .string()
+    .trim()
+    .required('Category Name is required'),
 
+  slug: yup.string().trim().optional(),
+
+  parent: yup
+    .string()
+    .required('Parent Category is required'),
+
+  meta_title: yup
+    .string()
+    .required('Meta Title is required'),
+
+  meta_desc: yup
+    .string()
+    .required('Meta Description is required'),
+
+  nav: yup
+    .string()
+    .oneOf(['0', '1'])
+    .required('Menu visibility is required'),
+})
 const Category = () => {
   const [category, setCategoryList] = useState([])
   const [editingCategory, setEditingCategory] = useState(null)
@@ -79,17 +97,37 @@ const Category = () => {
   useEffect(() => {
     getAllCategory()
   }, [])
-
   const saveCategory = async (data) => {
     if (loading) return
 
+    const parentId =
+      !data.parent || data.parent === '0'
+        ? null
+        : data.parent
+
+    if (
+      parentId &&
+      !category.some((item) => item._id === parentId)
+    ) {
+      toast.error('Please select a valid parent category')
+      return
+    }
+
     setLoading(true)
+
     const db = {
-      name: data.name,
-      parentCategory: data.parent,
+      name: data.name.trim(),
+
+      slug: data.slug?.trim() || '',
+
+      parentCategory: parentId,
+
       meta_title: data.meta_title,
+
       meta_desc: data.meta_desc,
-      showInMenu: data.nav,
+
+      showInMenu: data.nav === '1' ? '1' : '0',
+
       position: Number(data.position || 0),
     }
 
@@ -101,37 +139,55 @@ const Category = () => {
     }
 
     try {
+      const token = JSON.parse(
+        secureLocalStorage.getItem('logininfo')
+      )?.token
+
       const res = await fetch(setting.api + endpoint, {
         method: 'POST',
+
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + JSON.parse(secureLocalStorage.getItem('logininfo')).token,
+          Authorization: `Bearer ${token}`,
         },
+
         body: JSON.stringify(db),
       })
 
       const result = await res.json()
 
-      if (result.success) {
+      if (res.ok && result.success) {
         toast.success(
-          editingCategory ? 'Category Updated Successfully' : 'Category Created Successfully',
+          editingCategory
+            ? 'Category Updated Successfully'
+            : 'Category Created Successfully'
         )
+
         reset({
           name: '',
+          slug: '',
           parent: '0',
           meta_title: '',
           meta_desc: '',
           nav: '0',
           position: 0,
         })
-        getAllCategory()
+
         setEditingCategory(null)
         setVisible(false)
+
+        await getAllCategory()
+
       } else {
-        toast.error(result.message || 'Failed to save category')
+        toast.error(
+          result.message || 'Failed to save category'
+        )
       }
+
     } catch (err) {
+      console.error('Category Save Error:', err)
       toast.error('Something went wrong')
+
     } finally {
       setLoading(false)
     }
@@ -139,14 +195,33 @@ const Category = () => {
 
   const handleEdit = (cat) => {
     setEditingCategory(cat)
-    setVisible(true)
 
-    setValue('name', cat.name)
-    setValue('parent', cat.parentCategory?._id || '0')
-    setValue('meta_title', cat.meta_title || '')
-    setValue('meta_desc', cat.meta_desc || '')
-    setValue('nav', cat.showInMenu ? '1' : '0')
-    setValue('position', cat.position || 0)
+    const parentId =
+      typeof cat.parentCategory === 'object'
+        ? cat.parentCategory?._id || '0'
+        : cat.parentCategory || '0'
+
+    reset({
+      name: cat.name || '',
+
+      slug: cat.slug || '',
+
+      parent: parentId,
+
+      meta_title: cat.meta_title || '',
+
+      meta_desc: cat.meta_desc || '',
+
+      nav: ['1', 1, true, 'true'].includes(
+        cat.showInMenu
+      )
+        ? '1'
+        : '0',
+
+      position: cat.position || 0,
+    })
+
+    setVisible(true)
   }
 
   function handleDelete(id) {
@@ -174,7 +249,7 @@ const Category = () => {
 
       const result = await response.json()
 
-      if (result.status) {
+      if (response.ok && result.success) {
         toast.success('Category Deleted Successfully')
 
         setCategoryList((prev) => prev.filter((item) => item._id !== id))
@@ -208,15 +283,19 @@ const Category = () => {
               variant="outline"
               className="fw-semibold px-3 shadow-sm rounded-pill"
               onClick={() => {
-                setVisible(true)
                 setEditingCategory(null)
+
                 reset({
                   name: '',
+                  slug: '',
                   parent: '0',
                   meta_title: '',
                   meta_desc: '',
-                  nav: '',
+                  nav: '0',
+                  position: 0,
                 })
+
+                setVisible(true)
               }}
             >
               <i className="bi bi-plus-circle me-2"></i> Add Category
@@ -240,13 +319,15 @@ const Category = () => {
               {paginatedItems.map((cat, index) => {
                 const actualIndex = (currentPage - 1) * itemsPerPage + index
                 return (
-                  <CTableRow key={cat.id}>
+             <CTableRow key={cat._id}>
                     <CTableDataCell>{actualIndex + 1}</CTableDataCell>
 
                     <CTableDataCell>{cat?.name}</CTableDataCell>
 
                     <CTableDataCell>{cat.parentCategory?.name || '-'}</CTableDataCell>
-                    <CTableDataCell>{cat.showInMenu ? 'Yes' : 'No'}</CTableDataCell>
+                    <CTableDataCell>{['1', 1, true, 'true'].includes(cat.showInMenu)
+  ? 'Yes'
+  : 'No'}</CTableDataCell>
                     <CTableDataCell>{cat.position || '-'}</CTableDataCell>
 
                     <CTableDataCell>
@@ -328,31 +409,59 @@ const Category = () => {
                 {errors.name && <small className="text-danger">{errors.name.message}</small>}
               </CCol>
             </CRow>
-            {/* <CRow className="mb-3">
+            <CRow className="mb-3">
               <CCol md={12}>
                 <CFormInput
                   type="text"
-                  label="Slug"
-                  placeholder="Enter Slug"
-                  name="slug"
+                  label="Category Slug"
+                  placeholder="Example: uttar-pradesh"
                   {...register('slug')}
-                  required
                 />
-                {errors.slug && <small className="text-danger">{errors.slug.message}</small>}
+
+                <small className="text-muted">
+                  Leave empty when creating a category to generate
+                  a slug automatically.
+                </small>
+
+                {errors.slug && (
+                  <small className="text-danger d-block">
+                    {errors.slug.message}
+                  </small>
+                )}
               </CCol>
-            </CRow> */}
+            </CRow>
 
             <CRow className="mb-3">
               <CCol md={12}>
                 <CFormSelect
                   label="Parent Category"
-                  {...register('parent', { required: 'Parent Category is required' })}
+                  {...register('parent', {
+                    required: 'Parent Category is required',
+                  })}
                 >
-                  <option value="0">Select Parent Category</option>
-                  <option value="65f2a1b3c4d5e6f789012345">As Parent</option>
-                  {category && category.map((a, i) => <option value={a._id}>{a.name}</option>)}
+                  <option value="0">
+                    As Parent / Main Category
+                  </option>
+
+                  {category
+                    .filter(
+                      (item) => item._id !== editingCategory?._id
+                    )
+                    .map((item) => (
+                      <option
+                        key={item._id}
+                        value={item._id}
+                      >
+                        {item.name}
+                      </option>
+                    ))}
                 </CFormSelect>
-                {errors.parent && <small className="text-danger">{errors.parent.message}</small>}
+
+                {errors.parent && (
+                  <small className="text-danger">
+                    {errors.parent.message}
+                  </small>
+                )}
               </CCol>
             </CRow>
 
