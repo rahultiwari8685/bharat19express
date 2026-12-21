@@ -191,9 +191,19 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
     setResults(null);
     const applicationNumber = trackNumber.trim();
     const phone = normalizePhone(trackPhone);
-    if (!(/^B19-[A-F0-9]{32}$/i.test(applicationNumber) || /^[a-fA-F0-9]{24}$/.test(applicationNumber))) {
-      return setTrackError("कृपया सही आवेदन संख्या दर्ज करें।");
-    }
+ if (
+  !(
+    /^B19-\d{6}$/i.test(applicationNumber) ||
+    /^B19-\d{4}-\d{6}$/i.test(applicationNumber) ||
+    /^B19-[A-F0-9]{16}$/i.test(applicationNumber) ||
+    /^B19-[A-F0-9]{32}$/i.test(applicationNumber) ||
+    /^[a-fA-F0-9]{24}$/.test(applicationNumber)
+  )
+) {
+  return setTrackError(
+    "कृपया सही आवेदन संख्या दर्ज करें।"
+  );
+}
     if (!/^[6-9]\d{9}$/.test(phone)) {
       return setTrackError("आवेदन के समय दर्ज किया गया सही मोबाइल नंबर डालें।");
     }
