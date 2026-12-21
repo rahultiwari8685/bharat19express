@@ -272,3 +272,12 @@
         gap: 10px;
     }
 }
+
+#career-application[hidden],
+#career-track[hidden] {
+  display: none !important;
+}
+
+#career-form-area {
+  scroll-margin-top: 90px;
+}
