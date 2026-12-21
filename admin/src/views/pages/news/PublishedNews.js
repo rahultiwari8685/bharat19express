@@ -36,7 +36,7 @@ const PublishedNews = () => {
   const [fromDages, setTotalPages] = useState(0)
   const [totalNews, setTotalNews] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [reloadte, setFromDate] = useState('')
+  const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedAuthor, setSelectedAuthor] = useState('')

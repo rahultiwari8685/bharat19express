@@ -19,7 +19,6 @@ import BreakingNews from "../BreakingNews";
 const LayoutTheme2 = ({ children }) => {
   const { pathname } = useLocation();
 
-  // Check whether this is the Career page
   const isCareerPage = Boolean(
     matchPath(
       {
@@ -33,40 +32,20 @@ const LayoutTheme2 = ({ children }) => {
   return (
     <div className="theme-3 theme3_bg">
 
-      {/* Hide sidebar advertisements only on Career page */}
-
-      {/* {!isCareerPage && <SidebarAds />} */}
       <SidebarAds />
 
-      {/* Scroll to Top */}
-
       <ScrollTopButton />
-
-      {/* Main Website Top Header */}
 
       <TopBarTwo />
 
       <div className="border_black" />
 
-      {/* Main Website Logo and Banner Advertisement */}
-
       <LogoArea />
-
-      {/* Main Website Navigation */}
-
       <MainMenuTwo />
-
-      {/* Breaking News */}
-
       <BreakingNews />
-
-      {/* Page Content */}
-
       <Outlet />
 
       {children}
-
-      {/* Main Website Footer */}
 
       <div id="b19-footer-boundary">
 
