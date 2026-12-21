@@ -31,9 +31,12 @@ const PublishedNews = () => {
   const [searchText, setSearchText] = useState('')
   const [userList, setUserList] = useState([])
   const [currentPage, setCurrentPage] = useState(1)
-  const [totalPaKey, setReloadKey] = useState(0)
+  const [reloadKey, setReloadKey] = useState(0)
   const itemsPerPage = 30
-  const [fromDages, setTotalPages] = useState(0)
+
+
+
+  const [totalPages, setTotalPages] = useState(0)
   const [totalNews, setTotalNews] = useState(0)
   const [loading, setLoading] = useState(true)
   const [fromDate, setFromDate] = useState('')
@@ -129,10 +132,15 @@ const PublishedNews = () => {
         setTotalNews(Number(result.total) || 0)
         setTotalPages(Number(result.totalPages) || 0)
 
-        // Correct page after deleting the last item
-        if (result.page && result.page !== currentPage) {
-          setCurrentPage(Number(result.page))
-        }
+      const responsePage = Number(result.page)
+
+if (
+  Number.isInteger(responsePage) &&
+  responsePage > 0 &&
+  responsePage !== currentPage
+) {
+  setCurrentPage(responsePage)
+}
       } catch (error) {
         if (controller.signal.aborted) return
 
