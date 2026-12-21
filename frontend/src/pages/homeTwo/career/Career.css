@@ -149,3 +149,126 @@
   .b19-career-v2 .cv2-photo-copy { width: 100%; }
   .b19-career-v2 .cv2-actions { width: 100%; }
 }
+
+/* =====================================
+   CAREER PAGE INSIDE WEBSITE CONTAINER
+===================================== */
+
+.b19-career-v2 {
+    width: 100% !important;
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    background: #ffffff;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+/* Inner content container */
+
+.b19-career-v2 .cv2-container {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 30px;
+    padding-right: 30px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+/* Banner */
+
+.b19-career-v2 .cv2-hero {
+    width: 100%;
+    margin: 0;
+    min-height: 460px;
+}
+
+/* Desktop banner adjustments */
+
+@media (min-width: 851px) {
+
+    .b19-career-v2 .cv2-hero::before {
+        background-size: auto 115%;
+        background-position: right 20%;
+        background-repeat: no-repeat;
+    }
+
+    .b19-career-v2 .cv2-hero-content {
+        padding-top: 45px;
+        padding-bottom: 45px;
+    }
+
+    .b19-career-v2 .cv2-hero h1 {
+        font-size: clamp(40px, 5vw, 60px);
+        line-height: 1.2;
+        max-width: 60%;
+    }
+
+    .b19-career-v2 .cv2-hero p {
+        font-size: 22px;
+        line-height: 1.5;
+        max-width: 55%;
+    }
+
+    .b19-career-v2 .cv2-primary,
+    .b19-career-v2 .cv2-outline {
+        font-size: 16px !important;
+        padding: 12px 18px;
+    }
+}
+
+/* Available position cards */
+
+.b19-career-v2 .cv2-role-grid {
+    gap: 14px;
+}
+
+/* Tablet responsive */
+
+@media (min-width: 601px) and (max-width: 850px) {
+
+    .b19-career-v2 .cv2-container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .b19-career-v2 .cv2-hero h1 {
+        font-size: 42px;
+    }
+}
+
+/* Mobile responsive */
+
+@media (max-width: 600px) {
+
+    .b19-career-v2 {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+    }
+
+    .b19-career-v2 .cv2-container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .b19-career-v2 .cv2-hero {
+        min-height: auto;
+    }
+
+    .b19-career-v2 .cv2-hero h1 {
+        font-size: 34px;
+        max-width: 100%;
+        line-height: 1.25;
+    }
+
+    .b19-career-v2 .cv2-hero p {
+        font-size: 17px;
+        max-width: 100%;
+    }
+
+    .b19-career-v2 .cv2-role-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
