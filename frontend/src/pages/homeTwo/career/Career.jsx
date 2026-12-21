@@ -1,6 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
 import { getAllStates, getDistricts } from "india-state-district";
-import { Mic, Building2, NotebookPen, Radio, Tv, Video, LockKeyhole, ExternalLink, FilePenLine, Search, Camera, Menu, X, CheckCircle2, Copy } from "lucide-react";
+import {
+  Mic,
+  Building2,
+  NotebookPen,
+  Radio,
+  Tv,
+  Video,
+  LockKeyhole,
+  ExternalLink,
+  Search,
+  Camera,
+  CheckCircle2,
+  Copy,
+} from "lucide-react";
 import heroImage from "./assets/career-hero.webp";
 import "./Career.css";
 
@@ -55,9 +68,7 @@ const dateText = value => {
 export default function Career({ apiBase=API, adminUrl="https://admin.bharat19express.com" }) {
   const api = apiBase.replace(/\/+$/, "");
   const endpoint = api + "/api/careers";
-  const [settings,setSettings] = useState(null);
-  const [menu,setMenu] = useState(false);
-  const [activeNav,setActiveNav] = useState("career-home");
+
   const [form,setForm] = useState(blank);
   const [photo,setPhoto] = useState(null);
   const [photoPreview,setPhotoPreview] = useState("");
@@ -76,11 +87,9 @@ export default function Career({ apiBase=API, adminUrl="https://admin.bharat19ex
   const selectedState = indianStates.find(s=>s.name===form.state);
   const districts = selectedState ? [...new Set(getDistricts(selectedState.code))].sort((a,b)=>a.localeCompare(b)) : [];
 
-  useEffect(()=>{
-    const controller = new AbortController();
-    fetch(api + "/api/site-settings",{signal:controller.signal}).then(r=>r.json()).then(r=>{if(r.success) setSettings(r.data);}).catch(()=>{});
-    return ()=>controller.abort();
-  },[api]);
+
+
+
   useEffect(()=>{
     if (!photo) {setPhotoPreview("");return;}
     const url = URL.createObjectURL(photo);
@@ -88,7 +97,12 @@ export default function Career({ apiBase=API, adminUrl="https://admin.bharat19ex
     return ()=>URL.revokeObjectURL(url);
   },[photo]);
 
-  const go = id => {setMenu(false);setActiveNav(id); document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"});};
+const go = (id) => {
+  document.getElementById(id)?.scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  });
+}; 
   const apply = position => {
     if (submitLock.current) return;
     if (position) {setForm(old=>({...old,position}));setReceipt("");}
@@ -171,34 +185,63 @@ export default function Career({ apiBase=API, adminUrl="https://admin.bharat19ex
       setTrackLoading(false);
     }
   };
-  const logo=settings?.headerLogo && /\.(png|jpe?g|webp|gif|svg)$/i.test(settings.headerLogo)
-    ? api+"/uploads/images/"+encodeURIComponent(settings.headerLogo) : "";
-  const navItems=[["career-home","होम"],["career-positions","उपलब्ध पद"],["career-process","आवेदन प्रक्रिया"],["career-application","आवेदन फ़ॉर्म"],["career-track","स्थिति देखें"]];
+
+  
   return (
     <main className="b19-career-v2" lang="hi" id="career-home">
-      <header className="cv2-header">
-        <div className="cv2-container cv2-header-inner">
-          <a href="/" className="cv2-brand" aria-label="भारत 19 एक्सप्रेस होम">
-            {logo?<img src={logo} alt={settings?.siteName||"भारत 19 एक्सप्रेस"}/>:<span>भारत <b>19</b> एक्सप्रेस</span>}
-          </a>
-          <button type="button" className="cv2-menu" aria-expanded={menu} aria-controls="career-navigation" aria-label="मेनू" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
-          <nav id="career-navigation" className={menu?"cv2-nav open":"cv2-nav"} aria-label="करियर नेविगेशन">
-            {navItems.map(([id,label])=><button type="button" key={id} className={activeNav===id?"cv2-active":""} onClick={()=>go(id)}>{label}</button>)}
-          </nav>
-          <a className="cv2-admin" href={adminUrl}><LockKeyhole size={17}/> व्यवस्थापक</a>
-        </div>
-      </header>
-      <section className="cv2-hero" style={{"--career-hero-image":`url("${heroImage}")`}}>
-        <div className="cv2-container cv2-hero-content">
-          <span className="cv2-recruit"><Radio size={17}/> भर्ती जारी है</span>
-          <h1>भारत 19 एक्सप्रेस की <span>टीम से जुड़ें</span></h1>
-          <p>हमारे न्यूज़ चैनल और मासिक पत्रिका के लिए<br className="cv2-desktop"/> अपने क्षेत्र से पत्रकारिता की शुरुआत करें।</p>
-          <div className="cv2-actions">
-            <button onClick={()=>apply()} type="button" className="cv2-primary">ऑनलाइन आवेदन करें <ExternalLink size={19}/></button>
-            <button onClick={()=>apply()} type="button" className="cv2-outline"><FilePenLine size={19}/> यहीं फ़ॉर्म भरें</button>
-          </div>
-        </div>
-      </section>
+  
+ <section
+  className="cv2-hero"
+  style={{
+    "--career-hero-image": `url("${heroImage}")`,
+  }}
+>
+
+  <div className="cv2-container cv2-hero-content">
+
+    <span className="cv2-recruit">
+      <Radio size={17} />
+      भर्ती जारी है
+    </span>
+
+    <h1>
+      भारत 19 एक्सप्रेस की
+      <span>टीम से जुड़ें</span>
+    </h1>
+
+    <p>
+      हमारे न्यूज़ चैनल और मासिक पत्रिका के लिए
+
+      <br className="cv2-desktop" />
+
+      अपने क्षेत्र से पत्रकारिता की शुरुआत करें।
+    </p>
+
+    <div className="cv2-actions">
+
+      <button
+        onClick={() => apply()}
+        type="button"
+        className="cv2-primary"
+      >
+        ऑनलाइन आवेदन करें
+        <ExternalLink size={19} />
+      </button>
+
+      <button
+        onClick={() => go("career-track")}
+        type="button"
+        className="cv2-outline"
+      >
+        <Search size={19} />
+        आवेदन की स्थिति देखें
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
       <section id="career-positions" className="cv2-section">
         <div className="cv2-container">
           <h2>उपलब्ध पद</h2>
@@ -209,7 +252,26 @@ export default function Career({ apiBase=API, adminUrl="https://admin.bharat19ex
         <div className="cv2-container">
           <h2>आवेदन प्रक्रिया</h2>
           <div className="cv2-steps">{stages.map(([title,description],i)=><article key={title}><span className="cv2-step">{i+1}</span><h3>{title}</h3><p>{description}</p></article>)}</div>
-          <button className="cv2-primary" type="button" onClick={()=>apply()}>ऑनलाइन आवेदन करें <ExternalLink size={18}/></button>
+    <div className="cv2-actions">
+
+  <button
+    className="cv2-primary"
+    type="button"
+    onClick={() => apply()}
+  >
+    ऑनलाइन आवेदन करें
+    <ExternalLink size={18} />
+  </button>
+
+  <a
+    className="cv2-admin"
+    href={adminUrl}
+  >
+    <LockKeyhole size={17} />
+    व्यवस्थापक
+  </a>
+
+</div>
         </div>
       </section>
       <section id="career-application" className="cv2-section cv2-form-section">
@@ -284,7 +346,6 @@ export default function Career({ apiBase=API, adminUrl="https://admin.bharat19ex
           </div>
         </div>
       </section>
-      <footer className="cv2-footer"><div className="cv2-container"><a href="/">भारत 19 एक्सप्रेस</a><span>© {new Date().getFullYear()} सर्वाधिकार सुरक्षित</span></div></footer>
     </main>
   );
 }
