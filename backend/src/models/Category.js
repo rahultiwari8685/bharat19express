@@ -15,11 +15,13 @@ const categorySchema = new mongoose.Schema(
       default: null,
     },
 
-    slug: {
-      type: String,
-      unique: true,
-      index: true,
-    },
+ slug: {
+  type: String,
+  required: true,
+  unique: true,
+  trim: true,
+  lowercase: true,
+},
 
     showInMenu: {
       type: String,
