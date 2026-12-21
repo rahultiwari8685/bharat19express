@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import {
+  Link,
+  useParams,
+  useLocation,
+  Navigate,
+} from "react-router-dom";
 import BreadCrumb from "../../../component/BreadCrumb";
 import FontAwesome from "../../../component/uiStyle/FontAwesome";
 import {
@@ -47,9 +52,25 @@ const decodeHtmlEntities = (value = "") => {
 function Post1() {
   const API = "https://api.bharat19express.com";
 
-  const { categorySlug, slug } = useParams();
-  const [news, setNews] = useState(null);
-  const { t, i18n } = useTranslation();
+const { categorySlug, slug } = useParams();
+const location = useLocation();
+
+const { t, i18n } = useTranslation();
+
+const [articleResult, setArticleResult] = useState(null);
+
+const language = i18n.resolvedLanguage || "en";
+
+const requestKey = JSON.stringify([slug, language]);
+
+const currentResult =
+  articleResult?.requestKey === requestKey
+    ? articleResult
+    : null;
+
+const news = currentResult?.data || null;
+
+const newsError = currentResult?.error || "";
   const [banners, setBanners] = useState({});
   const [canEditNews, setCanEditNews] = useState(false);
   const [siteSettings, setSiteSettings] = useState(null);
@@ -84,33 +105,70 @@ function Post1() {
     verifyEditor();
   }, []);
 
-  useEffect(() => {
-    const loadNews = async () => {
-      try {
-        setNews(null);
+ useEffect(() => {
+  const controller = new AbortController();
 
-        const language = i18n.resolvedLanguage || "en";
-
-        const res = await fetch(
-          `${API}/api/news/slug/${slug}?lang=${language}`,
-        );
-
-        const data = await res.json();
-
-        if (data.status) {
-          setNews(data.data);
-
-          increaseView(data.data._id);
-        }
-      } catch (err) {
-        console.log("News Detail Error:", err);
+  const loadNews = async () => {
+    try {
+      if (!slug) {
+        throw new Error("News not found");
       }
-    };
 
-    if (slug) {
-      loadNews();
+      const res = await fetch(
+        `${API}/api/news/slug/${encodeURIComponent(
+          slug
+        )}?lang=${encodeURIComponent(language)}`,
+        {
+          signal: controller.signal,
+        }
+      );
+
+      const result = await res.json();
+
+      if (!res.ok || !result.status || !result.data) {
+        throw new Error(
+          result.message || "News not found"
+        );
+      }
+
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      setArticleResult({
+        requestKey,
+        data: result.data,
+        error: "",
+      });
+
+      // Increase article view count
+      fetch(
+        `${API}/api/news/view/${result.data._id}`,
+        {
+          method: "POST",
+        }
+      ).catch((error) => {
+        console.error("View Count Error:", error);
+      });
+
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        console.error("News Detail Error:", error);
+
+        setArticleResult({
+          requestKey,
+          data: null,
+          error: error.message || "Unable to load news",
+        });
+      }
     }
-  }, [slug, i18n.resolvedLanguage]);
+  };
+
+  loadNews();
+
+  return () => controller.abort();
+
+}, [API, slug, language, requestKey]);
 
   const getAdvertisements = async () => {
     try {
@@ -173,9 +231,60 @@ function Post1() {
     return () => controller.abort();
   }, [API]);
 
-  if (!news) {
-    return <h2 className="text-center mt-5">{t("loading") || "Loading..."}</h2>;
-  }
+/* ERROR STATE */
+
+if (newsError) {
+  return (
+    <div className="container text-center py-5">
+      <h3>{newsError}</h3>
+
+      <Link to="/" className="btn btn-dark mt-3">
+        Back to Home
+      </Link>
+    </div>
+  );
+}
+
+/* LOADING STATE */
+
+if (!news) {
+  return (
+    <div className="container text-center py-5">
+      <h3>
+        {t("loading", {
+          defaultValue: "Loading...",
+        })}
+      </h3>
+    </div>
+  );
+}
+
+/* CORRECT CATEGORY URL */
+
+const realCategorySlug =
+  news.categories?.[0]?.slug;
+
+const realNewsSlug = news.slug || slug;
+
+const canonicalPath = realCategorySlug
+  ? `/${encodeURIComponent(
+      realCategorySlug
+    )}/${encodeURIComponent(realNewsSlug)}`
+  : null;
+
+/* REDIRECT OLD OR INCORRECT NEWS URL */
+
+if (
+  canonicalPath &&
+  location.pathname !== canonicalPath
+) {
+  return (
+    <Navigate
+      to={`${canonicalPath}${location.search}${location.hash}`}
+      replace
+    />
+  );
+}
 
   const shareUrl = `https://api.bharat19express.com/api/news/share/${news?.slug || ""}`;
   const shareTitle = decodeHtmlEntities(news?.title || "");
@@ -306,15 +415,6 @@ function Post1() {
   };
 
 
-  const increaseView = async (id) => {
-    try {
-      await fetch(`${API}/api/news/view/${id}`, {
-        method: "POST",
-      });
-    } catch (err) {
-      console.log(err);
-    }
-  };
 
   return (
     <>
