@@ -58,6 +58,9 @@ const positionNames = {
   'video-reporter': 'Video Reporter',
   'freelance-writer': 'Freelance Writer',
   photojournalist: 'Photojournalist',
+  stringer: 'Stringer',
+  anchor: 'Anchor',
+  cameraman: 'Cameraman',
 }
 
 
@@ -81,8 +84,8 @@ const formatDate = (value) => {
 }
 
 
-// API request with admin token
-const apiRequest = async (url, options = {}) => {
+// Get existing admin login token
+const getAdminToken = () => {
   const storedLogin =
     secureLocalStorage.getItem('logininfo')
 
@@ -94,23 +97,35 @@ const apiRequest = async (url, options = {}) => {
   const token = loginInfo?.token
 
   if (!token) {
-    throw new Error('Please log in as administrator')
+    throw new Error(
+      'Please log in as administrator'
+    )
   }
+
+  return token
+}
+
+// API request with admin authentication
+const apiRequest = async (url, options = {}) => {
+  const token = getAdminToken()
 
   const response = await fetch(url, {
     ...options,
+
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
   })
 
-  const result = await response.json().catch(() => null)
+  const result = await response
+    .json()
+    .catch(() => null)
 
   if (!response.ok || !result?.success) {
     throw new Error(
       result?.message ||
-        `Request failed: ${response.status}`,
+      `Request failed: ${response.status}`
     )
   }
 
@@ -131,6 +146,137 @@ const getValidLink = (value) => {
   } catch {
     return ''
   }
+}
+
+
+// ========================================
+// APPLICANT PASSPORT SIZE PHOTO
+// ========================================
+
+const ApplicantPhoto = ({ application }) => {
+  const [photoUrl, setPhotoUrl] = useState('')
+  const [photoLoading, setPhotoLoading] = useState(false)
+  const [photoError, setPhotoError] = useState('')
+
+  const applicationId = application?._id
+  const hasPhoto = application?.hasPhoto
+
+  useEffect(() => {
+    setPhotoUrl('')
+    setPhotoError('')
+    setPhotoLoading(false)
+
+    if (!applicationId || !hasPhoto) return
+
+    const controller = new AbortController()
+
+    let objectUrl = ''
+
+    const fetchPhoto = async () => {
+      try {
+        setPhotoLoading(true)
+
+        const token = getAdminToken()
+
+        const response = await fetch(
+          `${API}/${applicationId}/photo`,
+          {
+            method: 'GET',
+
+            cache: 'no-store',
+
+            signal: controller.signal,
+
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        )
+
+        if (!response.ok) {
+          throw new Error(
+            'Unable to load applicant photograph'
+          )
+        }
+
+        const blob = await response.blob()
+
+        if (controller.signal.aborted) return
+
+        objectUrl = URL.createObjectURL(blob)
+
+        setPhotoUrl(objectUrl)
+
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setPhotoError(error.message)
+        }
+
+      } finally {
+        if (!controller.signal.aborted) {
+          setPhotoLoading(false)
+        }
+      }
+    }
+
+    fetchPhoto()
+
+    return () => {
+      controller.abort()
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl)
+      }
+    }
+
+  }, [applicationId, hasPhoto])
+
+  return (
+    <div className="text-center mb-4">
+
+      <div
+        className="border rounded bg-light d-flex justify-content-center align-items-center mx-auto overflow-hidden"
+        style={{
+          width: '140px',
+          height: '180px',
+        }}
+      >
+
+        {photoLoading ? (
+
+          <CSpinner
+            color="primary"
+            size="sm"
+          />
+
+        ) : photoUrl ? (
+
+          <img
+            src={photoUrl}
+            alt="Applicant passport photograph"
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+            }}
+          />
+
+        ) : (
+
+          <div className="text-muted small px-2">
+            {photoError || 'No photograph available'}
+          </div>
+
+        )}
+
+      </div>
+
+      <div className="fw-semibold mt-2">
+        Applicant Photograph
+      </div>
+
+    </div>
+  )
 }
 
 
@@ -208,7 +354,7 @@ const CareerApplications = () => {
         if (!controller.signal.aborted) {
           setError(
             err.message ||
-              'Unable to load career applications',
+            'Unable to load career applications',
           )
 
           setApplications([])
@@ -317,7 +463,7 @@ const CareerApplications = () => {
     } catch (err) {
       setDetailError(
         err.message ||
-          'Unable to update application status',
+        'Unable to update application status',
       )
     } finally {
       setSaving(false)
@@ -425,7 +571,7 @@ const CareerApplications = () => {
 
             <CFormInput
               type="search"
-              placeholder="Search by name, phone, district or position..."
+              placeholder="Search by application number, name, phone or district..."
               value={searchText}
               maxLength={100}
               onChange={(e) =>
@@ -538,6 +684,10 @@ const CareerApplications = () => {
                   <CTableHeaderCell>#</CTableHeaderCell>
 
                   <CTableHeaderCell>
+                    Application Number
+                  </CTableHeaderCell>
+
+                  <CTableHeaderCell>
                     Name
                   </CTableHeaderCell>
 
@@ -593,6 +743,21 @@ const CareerApplications = () => {
                           1}
                       </CTableDataCell>
 
+                      <CTableDataCell>
+                        <span
+                          className="fw-semibold text-primary"
+                          style={{
+                            display: 'inline-block',
+                            minWidth: '160px',
+                            maxWidth: '220px',
+                            overflowWrap: 'anywhere',
+                            fontSize: '13px',
+                          }}
+                        >
+                          {item.applicationNumber || item._id}
+                        </span>
+                      </CTableDataCell>
+
                       <CTableDataCell className="fw-semibold">
                         {item.name || '-'}
                       </CTableDataCell>
@@ -622,16 +787,14 @@ const CareerApplications = () => {
                       <CTableDataCell>
 
                         <span
-                          className={`badge text-capitalize bg-${
-                            statusColors[item.status] ||
+                          className={`badge text-capitalize bg-${statusColors[item.status] ||
                             'secondary'
-                          } ${
-                            ['pending', 'reviewing'].includes(
+                            } ${['pending', 'reviewing'].includes(
                               item.status,
                             )
                               ? 'text-dark'
                               : ''
-                          }`}
+                            }`}
                         >
                           {item.status || 'Unknown'}
                         </span>
@@ -667,7 +830,7 @@ const CareerApplications = () => {
                   <CTableRow>
 
                     <CTableDataCell
-                      colSpan={10}
+                      colSpan={1}
                       className="text-center py-4"
                     >
                       {error
@@ -736,8 +899,8 @@ const CareerApplications = () => {
 
                       {index > 0 &&
                         page -
-                          paginationPages[index - 1] >
-                          1 && (
+                        paginationPages[index - 1] >
+                        1 && (
 
                           <CPaginationItem disabled>
                             ...
@@ -827,10 +990,25 @@ const CareerApplications = () => {
 
             <>
 
+              {/* Applicant Passport Size Photograph */}
+
+              <ApplicantPhoto
+                key={application._id}
+                application={application}
+              />
+
               <div className="row g-3">
 
                 {[
-                  ['Application ID', application._id],
+                  [
+                    'Application Number',
+                    application.applicationNumber || application._id,
+                  ],
+
+                  [
+                    'Application ID',
+                    application._id,
+                  ],
 
                   ['Full Name', application.name],
 
@@ -851,7 +1029,7 @@ const CareerApplications = () => {
                   [
                     'Applied Position',
                     positionNames[application.position] ||
-                      application.position,
+                    application.position,
                   ],
 
                   ['Medium', application.medium],

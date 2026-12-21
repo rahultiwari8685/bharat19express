@@ -1,3 +1,7 @@
+
+
+
+
 .b19-career {
   --career-red: #ad0b16;
   --career-red-dark: #7e0811;
@@ -515,4 +519,402 @@
   .b19-career * {
     scroll-behavior: auto !important;
   }
+}
+
+
+/* =====================================
+   CAREER PAGE - NEW FEATURES
+===================================== */
+
+/* Track Application Hero Button */
+
+.b19-career-track-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 19px;
+    min-height: 48px;
+    border: 1px solid #ad0b16;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #ad0b16;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.b19-career-track-cta:hover {
+    background: #ad0b16;
+    color: #ffffff;
+}
+
+
+/* =====================================
+   PASSPORT PHOTO UPLOAD
+===================================== */
+
+.b19-career-photo-upload {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 20px;
+    margin-bottom: 24px;
+    border: 1px dashed #cbd0d6;
+    border-radius: 8px;
+    background: #f8f9fb;
+    min-width: 0;
+}
+
+.b19-career-photo-preview {
+    width: 105px;
+    height: 135px;
+    flex: 0 0 105px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 1px solid #cbd0d6;
+    border-radius: 5px;
+    overflow: hidden;
+    text-align: center;
+}
+
+.b19-career-photo-preview span {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+.b19-career-photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    margin: 0;
+}
+
+.b19-career-photo-input {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.b19-career-photo-input label {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: #17212c;
+    margin-bottom: 5px;
+}
+
+.b19-career-photo-input p {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 12px;
+}
+
+.b19-career-photo-input input[type="file"] {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    font-size: 13px;
+    color: #374151;
+    border: 0;
+    background: transparent;
+    padding: 0;
+}
+
+.b19-career-photo-input input::file-selector-button {
+    background: #ad0b16;
+    border: none;
+    border-radius: 4px;
+    color: #fff;
+    padding: 8px 12px;
+    margin-right: 8px;
+    cursor: pointer;
+}
+
+.b19-career-photo-input .b19-career-error {
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
+
+/* =====================================
+   APPLICATION RECEIPT
+===================================== */
+
+.b19-career-success-icon {
+    width: 48px;
+    height: 48px;
+    background: #198754;
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+.b19-career-receipt-number {
+    display: block;
+    padding: 14px;
+    background: #ffffff;
+    color: #17212c;
+    border: 1px dashed #198754;
+    border-radius: 5px;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 10px 0 15px;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.b19-career-receipt-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+
+/* =====================================
+   APPLICATION STATUS TRACKING
+===================================== */
+
+.b19-career-track {
+    width: 100%;
+    min-width: 0;
+    margin-top: 30px;
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #e0e3e7;
+    border-top: 4px solid #ad0b16;
+    border-radius: 8px;
+    scroll-margin-top: 110px;
+}
+
+.b19-career-track .b19-career-section-head {
+    margin-bottom: 24px;
+}
+
+.b19-career-track .b19-career-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.b19-career-track-button {
+    width: auto;
+    min-width: 220px;
+    margin-top: 18px;
+}
+
+.b19-career-track-error {
+    margin-top: 15px !important;
+}
+
+
+/* =====================================
+   APPLICATION RESULT
+===================================== */
+
+.b19-career-track-result {
+    margin-top: 25px;
+    border: 1px solid #e0e3e7;
+    border-radius: 7px;
+    background: #f8f9fb;
+    padding: 22px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.b19-career-track-result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e0e3e7;
+}
+
+.b19-career-track-result-header h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #17212c;
+}
+
+.b19-career-result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.b19-career-result-grid > div {
+    min-width: 0;
+}
+
+.b19-career-result-grid span {
+    display: block;
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 5px;
+}
+
+.b19-career-result-grid strong {
+    display: block;
+    color: #17212c;
+    font-size: 15px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================
+   STATUS BADGES
+===================================== */
+
+.b19-career-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 15px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.b19-career-status.pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.b19-career-status.reviewing {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.b19-career-status.shortlisted {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.b19-career-status.selected {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.b19-career-status.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.b19-career-status.unknown {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.b19-career .b19-career-status-message {
+    padding: 12px 15px;
+    margin-top: 20px;
+    background: #ffffff;
+    border-left: 4px solid #ad0b16;
+    font-size: 14px;
+    color: #374151;
+}
+
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 767px) {
+
+    .b19-career-track-cta {
+        width: 100%;
+    }
+
+    .b19-career-track {
+        padding: 18px;
+        margin-top: 20px;
+    }
+
+    .b19-career-track .b19-career-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .b19-career-track-button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .b19-career-photo-upload {
+        gap: 12px;
+        padding: 12px;
+        align-items: flex-start;
+    }
+
+    .b19-career-photo-preview {
+        width: 84px;
+        height: 108px;
+        flex-basis: 84px;
+    }
+
+    .b19-career-photo-input label {
+        font-size: 14px;
+    }
+
+    .b19-career-photo-input p {
+        font-size: 12px;
+    }
+
+    .b19-career-photo-input input[type="file"] {
+        width: 100%;
+        font-size: 12px;
+    }
+
+    .b19-career-photo-input input::file-selector-button {
+        padding: 7px 8px;
+        margin-right: 4px;
+    }
+
+    .b19-career-track-result {
+        padding: 15px;
+    }
+
+    .b19-career-result-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+
+    .b19-career-track-result-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .b19-career-receipt-actions button {
+        width: 100%;
+    }
+
+    .b19-career-receipt-number {
+        font-size: 14px;
+        padding: 10px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .b19-career-photo-upload {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .b19-career-photo-input {
+        width: 100%;
+    }
 }

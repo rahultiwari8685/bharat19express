@@ -31,12 +31,12 @@ const PublishedNews = () => {
   const [searchText, setSearchText] = useState('')
   const [userList, setUserList] = useState([])
   const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(0)
+  const [totalPaKey, setReloadKey] = useState(0)
+  const itemsPerPage = 30
+  const [fromDages, setTotalPages] = useState(0)
   const [totalNews, setTotalNews] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [reloadKey, setReloadKey] = useState(0)
-  const itemsPerPage = 30
-  const [fromDate, setFromDate] = useState('')
+  const [reloadte, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedAuthor, setSelectedAuthor] = useState('')

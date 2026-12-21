@@ -1,7 +1,17 @@
 export const POSITIONS = [
-  "state-bureau-chief", "division-incharge", "district-bureau-chief",
-  "district-reporter", "tehsil-reporter", "block-reporter", "rural-reporter",
-  "video-reporter", "freelance-writer", "photojournalist",
+  "state-bureau-chief",
+  "division-incharge",
+  "district-bureau-chief",
+  "district-reporter",
+  "tehsil-reporter",
+  "block-reporter",
+  "rural-reporter",
+  "video-reporter",
+  "freelance-writer",
+  "photojournalist",
+  "stringer",
+  "anchor",
+  "cameraman",
 ];
 export const MEDIA = ["channel", "magazine", "both"];
 export const EXPERIENCE = ["fresher", "experienced"];

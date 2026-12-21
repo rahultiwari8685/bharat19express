@@ -17,37 +17,44 @@ const allowedStatuses = [
   "rejected",
 ];
 
-// Prevent caching of private application data
+// Disable caching for private applicant information
 router.use((req, res, next) => {
   res.set("Cache-Control", "private, no-store");
   next();
 });
 
-// Protect all career admin APIs
+// Admin authentication
 router.use(verifyUser, requireAdmin);
 
-// Escape special characters in search text
+// Escape special characters in search
 const escapeRegex = (value) => {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return value.replace(
+    /[.*+?^${}()|[\]\\]/g,
+    "\\$&"
+  );
 };
 
-// Validate MongoDB ObjectId
+// Validate MongoDB ID
 const isValidId = (id) => {
-  return /^[a-fA-F0-9]{24}$/.test(id);
+  return (
+    typeof id === "string" &&
+    /^[a-fA-F0-9]{24}$/.test(id)
+  );
 };
 
-// Fields required in application list
-const listFields =
-  "name phone state district area position experience status createdAt";
+// =========================================
+// SELECT APPLICATION FIELDS
+// =========================================
 
-// Fields required in application details
+const listFields =
+  "applicationNumber hasPhoto name phone state district area position experience status createdAt";
+
 const detailFields =
   `${listFields} medium skills newsIdea workLink consent consentAt updatedAt`;
 
-
-// ========================================
-// GET ALL CAREER APPLICATIONS (PAGINATED)
-// ========================================
+// =========================================
+// GET ALL CAREER APPLICATIONS
+// =========================================
 
 router.get("/applications", async (req, res) => {
   try {
@@ -57,7 +64,10 @@ router.get("/applications", async (req, res) => {
     );
 
     const limit = Math.min(
-      Math.max(parseInt(req.query.limit, 10) || 10, 1),
+      Math.max(
+        parseInt(req.query.limit, 10) || 10,
+        1
+      ),
       50
     );
 
@@ -98,6 +108,7 @@ router.get("/applications", async (req, res) => {
       );
 
       filter.$or = [
+        { applicationNumber: searchRegex },
         { name: searchRegex },
         { phone: searchRegex },
         { state: searchRegex },
@@ -106,9 +117,15 @@ router.get("/applications", async (req, res) => {
         { position: positionRegex },
         { experience: searchRegex },
       ];
+
+      // Support old application IDs
+      if (isValidId(search)) {
+        filter.$or.push({
+          _id: search,
+        });
+      }
     }
 
-    // Count matching applications
     const total =
       await CareerApplication.countDocuments(filter);
 
@@ -125,6 +142,8 @@ router.get("/applications", async (req, res) => {
     const skip = (page - 1) * limit;
 
     // Fetch only requested page
+    // Do not load passport image binary data
+
     const applications = await CareerApplication
       .find(filter)
       .select(listFields)
@@ -139,7 +158,8 @@ router.get("/applications", async (req, res) => {
     return res.status(200).json({
       success: true,
 
-      message: "Career applications fetched successfully",
+      message:
+        "Career applications fetched successfully",
 
       data: applications,
 
@@ -159,15 +179,16 @@ router.get("/applications", async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Failed to fetch career applications",
+
+      message:
+        "Failed to fetch career applications",
     });
   }
 });
 
-
-// ========================================
-// GET SINGLE CAREER APPLICATION DETAILS
-// ========================================
+// =========================================
+// GET SINGLE APPLICATION DETAILS
+// =========================================
 
 router.get("/applications/:id", async (req, res) => {
   try {
@@ -195,7 +216,8 @@ router.get("/applications/:id", async (req, res) => {
     return res.status(200).json({
       success: true,
 
-      message: "Application details fetched successfully",
+      message:
+        "Application details fetched successfully",
 
       data: application,
     });
@@ -208,15 +230,97 @@ router.get("/applications/:id", async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Failed to fetch application details",
+
+      message:
+        "Failed to fetch application details",
     });
   }
 });
 
+// =========================================
+// GET APPLICANT PASSPORT SIZE PHOTO
+// ADMIN ONLY
+// =========================================
 
-// ========================================
-// UPDATE CAREER APPLICATION STATUS
-// ========================================
+router.get(
+  "/applications/:id/photo",
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+
+      if (!isValidId(id)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid application ID",
+        });
+      }
+
+      // profileImage has select: false in the schema.
+      // Explicitly fetch it for this protected route.
+
+      const application = await CareerApplication
+        .findById(id)
+        .select("+profileImage");
+
+      if (!application) {
+        return res.status(404).json({
+          success: false,
+
+          message:
+            "Career application not found",
+        });
+      }
+
+      if (
+        !application.profileImage ||
+        !application.profileImage.length
+      ) {
+        return res.status(404).json({
+          success: false,
+
+          message:
+            "Applicant photograph not available",
+        });
+      }
+
+      const imageBuffer = Buffer.from(
+        application.profileImage
+      );
+
+      res.set({
+        "Content-Type": "image/jpeg",
+
+        "Cache-Control": "private, no-store",
+
+        "Content-Disposition":
+          `inline; filename="${id}.jpg"`,
+
+        "X-Content-Type-Options": "nosniff",
+
+        "Content-Length": imageBuffer.length,
+      });
+
+      return res.status(200).send(imageBuffer);
+
+    } catch (error) {
+      console.error(
+        "Get Career Application Photo Error:",
+        error.name
+      );
+
+      return res.status(500).json({
+        success: false,
+
+        message:
+          "Failed to fetch applicant photograph",
+      });
+    }
+  }
+);
+
+// =========================================
+// UPDATE APPLICATION STATUS
+// =========================================
 
 router.patch(
   "/applications/:id/status",
@@ -230,6 +334,7 @@ router.patch(
       if (!isValidId(id)) {
         return res.status(400).json({
           success: false,
+
           message: "Invalid application ID",
         });
       }
@@ -238,11 +343,11 @@ router.patch(
       if (!allowedStatuses.includes(status)) {
         return res.status(400).json({
           success: false,
+
           message: "Invalid application status",
         });
       }
 
-      // Update application
       const application =
         await CareerApplication.findByIdAndUpdate(
           id,
@@ -262,14 +367,17 @@ router.patch(
       if (!application) {
         return res.status(404).json({
           success: false,
-          message: "Career application not found",
+
+          message:
+            "Career application not found",
         });
       }
 
       return res.status(200).json({
         success: true,
 
-        message: "Application status updated successfully",
+        message:
+          "Application status updated successfully",
 
         data: application,
       });
@@ -282,7 +390,9 @@ router.patch(
 
       return res.status(500).json({
         success: false,
-        message: "Failed to update application status",
+
+        message:
+          "Failed to update application status",
       });
     }
   }

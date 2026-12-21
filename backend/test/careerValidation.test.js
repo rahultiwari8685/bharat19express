@@ -9,7 +9,7 @@ const valid = {
   newsIdea: "A local civic issue to report.", workLink: "", consent: true,
 };
 
-test("normalizes phone and permits all ten positions", () => {
+test("normalizes phone and permits all thirteen positions", () => {
   for (const position of POSITIONS) {
     const result = validateCareerApplication({ ...valid, position });
     assert.equal(result.error, undefined);
