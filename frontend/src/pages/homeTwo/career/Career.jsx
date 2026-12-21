@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import heroImage from "./assets/career-hero.webp";
 import "./Career.css";
-const [activeForm, setActiveForm] = useState("application");
+
 const API = "https://api.bharat19express.com";
 const positions = [
   ["state-bureau-chief", "स्टेट ब्यूरो चीफ"], ["division-incharge", "मंडल प्रभारी"],
@@ -68,6 +68,9 @@ const dateText = value => {
 export default function Career({ apiBase = API, adminUrl = "https://admin.bharat19express.com" }) {
   const api = apiBase.replace(/\/+$/, "");
   const endpoint = api + "/api/careers";
+
+
+  const [activeForm, setActiveForm] = useState("application");
 
   const [form, setForm] = useState(blank);
   const [photo, setPhoto] = useState(null);
@@ -295,109 +298,109 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
           </div>
         </div>
       </section>
-  <div id="career-form-area">
+      <div id="career-form-area">
 
-  <section
-    id="career-application"
-    className="cv2-section cv2-form-section"
-    hidden={activeForm !== "application"}
-  >
-        <div className="cv2-container">
-          <h2>ऑनलाइन आवेदन फ़ॉर्म</h2>
-          <p className="cv2-muted">आवेदन पूर्णतः निःशुल्क है। * अनिवार्य जानकारी</p>
-          {receipt ? <div className="cv2-panel cv2-success" role="status">
-            <CheckCircle2 size={44} /><h3>आपका आवेदन प्राप्त हो गया है।</h3>
-            <p>अपनी आवेदन संख्या सुरक्षित रखें। आवेदन संख्या और पंजीकृत मोबाइल नंबर से स्थिति देख सकते हैं।</p>
-            <div className="cv2-receipt">{receipt}</div>
-            <div className="cv2-actions"><button className="cv2-secondary" type="button" onClick={copyReference}><Copy size={17} /> नंबर कॉपी करें</button><button className="cv2-primary" type="button" 
-           onClick={() => showForm("status")}
-            >स्थिति देखें <Search size={18} /></button></div>
-            {copyMessage && <p role="status">{copyMessage}</p>}
-            <button className="cv2-text-button" type="button" onClick={() => { setReceipt(""); setCopyMessage(""); }}>नया आवेदन करें</button>
-          </div> :
-            <form className="cv2-panel cv2-form" onSubmit={submit}>
-              <fieldset disabled={submitting}>
-                <div className="cv2-photo-row">
-                  <div className="cv2-photo-frame">{photoPreview ? <img src={photoPreview} alt="चुनी हुई पासपोर्ट फोटो" /> : <><Camera size={28} /><span>पासपोर्ट फोटो</span></>}</div>
-                  <div className="cv2-photo-copy"><label htmlFor="career-photo">पासपोर्ट साइज फोटो *</label><p className="cv2-muted">अनुपात 35×45 mm · JPG, PNG, WebP · अधिकतम 2 MB</p>
-                    <input id="career-photo" name="profileImage" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectPhoto} required />
-                    {photoError && <p className="cv2-error" role="alert">{photoError}</p>}
+        <section
+          id="career-application"
+          className="cv2-section cv2-form-section"
+          hidden={activeForm !== "application"}
+        >
+          <div className="cv2-container">
+            <h2>ऑनलाइन आवेदन फ़ॉर्म</h2>
+            <p className="cv2-muted">आवेदन पूर्णतः निःशुल्क है। * अनिवार्य जानकारी</p>
+            {receipt ? <div className="cv2-panel cv2-success" role="status">
+              <CheckCircle2 size={44} /><h3>आपका आवेदन प्राप्त हो गया है।</h3>
+              <p>अपनी आवेदन संख्या सुरक्षित रखें। आवेदन संख्या और पंजीकृत मोबाइल नंबर से स्थिति देख सकते हैं।</p>
+              <div className="cv2-receipt">{receipt}</div>
+              <div className="cv2-actions"><button className="cv2-secondary" type="button" onClick={copyReference}><Copy size={17} /> नंबर कॉपी करें</button><button className="cv2-primary" type="button"
+                onClick={() => showForm("status")}
+              >स्थिति देखें <Search size={18} /></button></div>
+              {copyMessage && <p role="status">{copyMessage}</p>}
+              <button className="cv2-text-button" type="button" onClick={() => { setReceipt(""); setCopyMessage(""); }}>नया आवेदन करें</button>
+            </div> :
+              <form className="cv2-panel cv2-form" onSubmit={submit}>
+                <fieldset disabled={submitting}>
+                  <div className="cv2-photo-row">
+                    <div className="cv2-photo-frame">{photoPreview ? <img src={photoPreview} alt="चुनी हुई पासपोर्ट फोटो" /> : <><Camera size={28} /><span>पासपोर्ट फोटो</span></>}</div>
+                    <div className="cv2-photo-copy"><label htmlFor="career-photo">पासपोर्ट साइज फोटो *</label><p className="cv2-muted">अनुपात 35×45 mm · JPG, PNG, WebP · अधिकतम 2 MB</p>
+                      <input id="career-photo" name="profileImage" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectPhoto} required />
+                      {photoError && <p className="cv2-error" role="alert">{photoError}</p>}
+                    </div>
                   </div>
-                </div>
-                <div className="cv2-fields">
-                  <label>पूरा नाम *<input name="name" autoComplete="name" value={form.name} onChange={update} required minLength={2} maxLength={100} placeholder="अपना पूरा नाम" /></label>
-                  <label>मोबाइल एवं WhatsApp नंबर *<input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={update} required maxLength={18} placeholder="10 अंकों का मोबाइल नंबर" /></label>
-                  <label>राज्य *<select name="state" value={form.state} onChange={update} required autoComplete="address-level1"><option value="">राज्य चुनें</option>{indianStates.map(s => <option key={s.code} value={s.name}>{s.name}</option>)}</select></label>
-                  <label>जनपद *<select name="district" value={form.district} onChange={update} disabled={!selectedState} required autoComplete="address-level2"><option value="">{selectedState ? "जनपद चुनें" : "पहले राज्य चुनें"}</option>{districts.map(d => <option key={d} value={d}>{d}</option>)}</select></label>
-                  <label>शहर, तहसील या ब्लॉक *<input name="area" value={form.area} onChange={update} required maxLength={100} placeholder="अपना कार्यक्षेत्र" /></label>
-                  <label>पद चुनें *<select name="position" value={form.position} onChange={update} required><option value="">पद चुनें</option>{positions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
-                  <label>कार्य का माध्यम *<select name="medium" value={form.medium} onChange={update} required><option value="">माध्यम चुनें</option><option value="channel">चैनल</option><option value="magazine">पत्रिका</option><option value="both">दोनों</option></select></label>
-                  <label>पत्रकारिता का अनुभव *<select name="experience" value={form.experience} onChange={update} required><option value="">अनुभव चुनें</option><option value="fresher">नया अभ्यर्थी</option><option value="experienced">अनुभवी अभ्यर्थी</option></select></label>
-                  <div className="cv2-full"><span className="cv2-label">आपके कौशल *</span><div className="cv2-skills">{skills.map(([id, label]) => <label className="cv2-check" key={id}><input type="checkbox" checked={form.skills.includes(id)} onChange={() => toggleSkill(id)} />{label}</label>)}</div></div>
-                  <label className="cv2-full">अपने क्षेत्र की एक प्रमुख खबर का सुझाव *<textarea name="newsIdea" value={form.newsIdea} onChange={update} required minLength={10} maxLength={2000} rows={4} placeholder="अपने क्षेत्र की किसी महत्वपूर्ण खबर का संक्षिप्त विवरण दें..." /></label>
-                  <label className="cv2-full">पिछले काम का लिंक (वैकल्पिक)<input name="workLink" type="url" value={form.workLink} onChange={update} maxLength={500} placeholder="https://..." /></label>
-                  <label className="cv2-full cv2-check cv2-consent"><input type="checkbox" name="consent" checked={form.consent} onChange={update} required /><span>मैं पुष्टि करता/करती हूँ कि दी गई जानकारी सही है और चयन प्रक्रिया हेतु भारत 19 एक्सप्रेस को मेरे आवेदन व फोटो का उपयोग करने की सहमति देता/देती हूँ।</span></label>
-                </div>
-                {error && <p className="cv2-error" role="alert">{error}</p>}
-                <button className="cv2-primary cv2-submit" disabled={submitting} type="submit">{submitting ? "आवेदन जमा हो रहा है…" : "आवेदन जमा करें"} <CheckCircle2 size={18} /></button>
-              </fieldset>
-            </form>}
-        </div>
-      </section>
-<section
-  id="career-track"
-  className="cv2-section cv2-track-section"
-  hidden={activeForm !== "status"}
->
-        <div className="cv2-container">
-          <h2>आवेदन की स्थिति देखें</h2>
-          <p className="cv2-muted">अपनी आवेदन संख्या और पंजीकृत मोबाइल नंबर दर्ज करें।</p>
-          <div className="cv2-panel">
-            <form className="cv2-form" onSubmit={track}>
-              <fieldset disabled={trackLoading}>
-                <div className="cv2-fields">
-                  <label>आवेदन संख्या *
-                    <input value={trackNumber} onChange={e => { setTrackNumber(e.target.value); setResults(null); setTrackError(""); }} required maxLength={40} placeholder="अपनी आवेदन संख्या दर्ज करें" autoComplete="off" />
-                  </label>
-                  <label>पंजीकृत मोबाइल नंबर *
-                    <input type="tel" inputMode="tel" value={trackPhone} onChange={e => { setTrackPhone(e.target.value); setResults(null); setTrackError(""); }} maxLength={18} required placeholder="10 अंकों का मोबाइल नंबर" />
-                  </label>
-                </div>
-             <div className="cv2-actions">
-  <button
-    type="submit"
-    className="cv2-primary"
-    disabled={trackLoading}
-  >
-    {trackLoading
-      ? "कृपया प्रतीक्षा करें…"
-      : "स्थिति खोजें"}
-
-    <Search size={17} />
-  </button>
-
-  <button
-    type="button"
-    className="cv2-secondary"
-    onClick={() => apply()}
-  >
-    नया आवेदन करें
-    <ExternalLink size={17} />
-  </button>
-</div>
-              </fieldset>
-              {trackError && <p className="cv2-error" role="alert">{trackError}</p>}
-            </form>
-            {results !== null && <div className="cv2-results" aria-live="polite">{results.length ? results.map(item => <article key={item.applicationNumber} className="cv2-result">
-              <div className="cv2-result-top"><strong>{positionLabels[item.position] || item.position}</strong><span className={"cv2-status " + (statusLabels[item.status] ? item.status : "unknown")}>{statusLabels[item.status] || item.status}</span></div>
-              <p className="cv2-reference">आवेदन संख्या: {item.applicationNumber}</p><p className="cv2-muted">आवेदन: {dateText(item.appliedAt)} · अंतिम अपडेट: {dateText(item.updatedAt)}</p>
-              <p>{statusMessages[item.status] || ""}</p>
-            </article>) : <p>कोई आवेदन नहीं मिला।</p>}</div>}
+                  <div className="cv2-fields">
+                    <label>पूरा नाम *<input name="name" autoComplete="name" value={form.name} onChange={update} required minLength={2} maxLength={100} placeholder="अपना पूरा नाम" /></label>
+                    <label>मोबाइल एवं WhatsApp नंबर *<input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={update} required maxLength={18} placeholder="10 अंकों का मोबाइल नंबर" /></label>
+                    <label>राज्य *<select name="state" value={form.state} onChange={update} required autoComplete="address-level1"><option value="">राज्य चुनें</option>{indianStates.map(s => <option key={s.code} value={s.name}>{s.name}</option>)}</select></label>
+                    <label>जनपद *<select name="district" value={form.district} onChange={update} disabled={!selectedState} required autoComplete="address-level2"><option value="">{selectedState ? "जनपद चुनें" : "पहले राज्य चुनें"}</option>{districts.map(d => <option key={d} value={d}>{d}</option>)}</select></label>
+                    <label>शहर, तहसील या ब्लॉक *<input name="area" value={form.area} onChange={update} required maxLength={100} placeholder="अपना कार्यक्षेत्र" /></label>
+                    <label>पद चुनें *<select name="position" value={form.position} onChange={update} required><option value="">पद चुनें</option>{positions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+                    <label>कार्य का माध्यम *<select name="medium" value={form.medium} onChange={update} required><option value="">माध्यम चुनें</option><option value="channel">चैनल</option><option value="magazine">पत्रिका</option><option value="both">दोनों</option></select></label>
+                    <label>पत्रकारिता का अनुभव *<select name="experience" value={form.experience} onChange={update} required><option value="">अनुभव चुनें</option><option value="fresher">नया अभ्यर्थी</option><option value="experienced">अनुभवी अभ्यर्थी</option></select></label>
+                    <div className="cv2-full"><span className="cv2-label">आपके कौशल *</span><div className="cv2-skills">{skills.map(([id, label]) => <label className="cv2-check" key={id}><input type="checkbox" checked={form.skills.includes(id)} onChange={() => toggleSkill(id)} />{label}</label>)}</div></div>
+                    <label className="cv2-full">अपने क्षेत्र की एक प्रमुख खबर का सुझाव *<textarea name="newsIdea" value={form.newsIdea} onChange={update} required minLength={10} maxLength={2000} rows={4} placeholder="अपने क्षेत्र की किसी महत्वपूर्ण खबर का संक्षिप्त विवरण दें..." /></label>
+                    <label className="cv2-full">पिछले काम का लिंक (वैकल्पिक)<input name="workLink" type="url" value={form.workLink} onChange={update} maxLength={500} placeholder="https://..." /></label>
+                    <label className="cv2-full cv2-check cv2-consent"><input type="checkbox" name="consent" checked={form.consent} onChange={update} required /><span>मैं पुष्टि करता/करती हूँ कि दी गई जानकारी सही है और चयन प्रक्रिया हेतु भारत 19 एक्सप्रेस को मेरे आवेदन व फोटो का उपयोग करने की सहमति देता/देती हूँ।</span></label>
+                  </div>
+                  {error && <p className="cv2-error" role="alert">{error}</p>}
+                  <button className="cv2-primary cv2-submit" disabled={submitting} type="submit">{submitting ? "आवेदन जमा हो रहा है…" : "आवेदन जमा करें"} <CheckCircle2 size={18} /></button>
+                </fieldset>
+              </form>}
           </div>
-        </div>
-      </section>
+        </section>
+        <section
+          id="career-track"
+          className="cv2-section cv2-track-section"
+          hidden={activeForm !== "status"}
+        >
+          <div className="cv2-container">
+            <h2>आवेदन की स्थिति देखें</h2>
+            <p className="cv2-muted">अपनी आवेदन संख्या और पंजीकृत मोबाइल नंबर दर्ज करें।</p>
+            <div className="cv2-panel">
+              <form className="cv2-form" onSubmit={track}>
+                <fieldset disabled={trackLoading}>
+                  <div className="cv2-fields">
+                    <label>आवेदन संख्या *
+                      <input value={trackNumber} onChange={e => { setTrackNumber(e.target.value); setResults(null); setTrackError(""); }} required maxLength={40} placeholder="अपनी आवेदन संख्या दर्ज करें" autoComplete="off" />
+                    </label>
+                    <label>पंजीकृत मोबाइल नंबर *
+                      <input type="tel" inputMode="tel" value={trackPhone} onChange={e => { setTrackPhone(e.target.value); setResults(null); setTrackError(""); }} maxLength={18} required placeholder="10 अंकों का मोबाइल नंबर" />
+                    </label>
+                  </div>
+                  <div className="cv2-actions">
+                    <button
+                      type="submit"
+                      className="cv2-primary"
+                      disabled={trackLoading}
+                    >
+                      {trackLoading
+                        ? "कृपया प्रतीक्षा करें…"
+                        : "स्थिति खोजें"}
 
-    </div>
+                      <Search size={17} />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="cv2-secondary"
+                      onClick={() => apply()}
+                    >
+                      नया आवेदन करें
+                      <ExternalLink size={17} />
+                    </button>
+                  </div>
+                </fieldset>
+                {trackError && <p className="cv2-error" role="alert">{trackError}</p>}
+              </form>
+              {results !== null && <div className="cv2-results" aria-live="polite">{results.length ? results.map(item => <article key={item.applicationNumber} className="cv2-result">
+                <div className="cv2-result-top"><strong>{positionLabels[item.position] || item.position}</strong><span className={"cv2-status " + (statusLabels[item.status] ? item.status : "unknown")}>{statusLabels[item.status] || item.status}</span></div>
+                <p className="cv2-reference">आवेदन संख्या: {item.applicationNumber}</p><p className="cv2-muted">आवेदन: {dateText(item.appliedAt)} · अंतिम अपडेट: {dateText(item.updatedAt)}</p>
+                <p>{statusMessages[item.status] || ""}</p>
+              </article>) : <p>कोई आवेदन नहीं मिला।</p>}</div>}
+            </div>
+          </div>
+        </section>
+
+      </div>
 
     </main>
   );
