@@ -5,7 +5,7 @@ import News from "../models/News.js";
 import { sendNotification } from "../services/sendNotification.js";
 import NotificationToken from "../models/NotificationToken.js";
 import NewsView from "../models/NewsView.js";
-
+import Category from "../models/Category.js";
 
 export const createNews = async (req, res) => {
   try {
@@ -478,59 +478,155 @@ const news = await News.find({
 export const getAllNewsByCategory = async (req, res) => {
   try {
     const { categoryId } = req.params;
-
     const { page = 1, limit = 6 } = req.query;
 
-
-    if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+    if (!categoryId) {
       return res.status(400).json({
         status: false,
-        message: "Invalid category ID",
+        message: "Category ID or slug is required",
       });
     }
 
-    const pageNumber = parseInt(page);
+    let category = null;
 
-    const limitNumber = parseInt(limit);
+    // Support existing Android and iOS applications
+    // that send a MongoDB category ID.
+    if (/^[a-f\d]{24}$/i.test(categoryId)) {
+      category = await Category.findById(categoryId)
+        .select("_id name slug")
+        .lean();
+    }
+
+    // Support SEO-friendly website category URLs.
+    if (!category) {
+      category = await Category.findOne({
+        slug: categoryId,
+      })
+        .select("_id name slug")
+        .lean();
+    }
+
+    if (!category) {
+      return res.status(404).json({
+        status: false,
+        message: "Category not found",
+      });
+    }
+
+    const pageNumber = Math.max(
+      1,
+      parseInt(page, 10) || 1
+    );
+
+    const limitNumber = Math.min(
+      100,
+      Math.max(1, parseInt(limit, 10) || 6)
+    );
 
     const skip = (pageNumber - 1) * limitNumber;
 
     const query = {
-      categories: {
-        $in: [categoryId],
-      },
-
+      categories: category._id,
       type: 1,
     };
 
-    const news = await News.find(query)
-      .select("-translations")
-      .populate("categories", "name slug _id")
-      .sort({
-        createdAt: -1,
-      })
-      .skip(skip)
-      .limit(limitNumber);
+    const [news, total] = await Promise.all([
+      News.find(query)
+        .select("-translations")
+        .populate("categories", "name slug _id")
+        .sort({
+          createdAt: -1,
+        })
+        .skip(skip)
+        .limit(limitNumber),
 
-
-
-    const total = await News.countDocuments(query);
+      News.countDocuments(query),
+    ]);
 
     return res.status(200).json({
       status: true,
+
+      category: {
+        _id: category._id,
+        name: category.name,
+        slug: category.slug,
+      },
+
+      currentPage: pageNumber,
       totalPages: Math.ceil(total / limitNumber),
       total,
       data: news,
     });
+
   } catch (error) {
-    console.error("Get News By Category Error:", error);
+    console.error(
+      "Get News By Category Error:",
+      error
+    );
 
     return res.status(500).json({
       status: false,
-      message: error.message,
+      message: "Unable to load category news",
     });
   }
 };
+
+// export const getAllNewsByCategory = async (req, res) => {
+//   try {
+//     const { categoryId } = req.params;
+
+//     const { page = 1, limit = 6 } = req.query;
+
+
+//     if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+//       return res.status(400).json({
+//         status: false,
+//         message: "Invalid category ID",
+//       });
+//     }
+
+//     const pageNumber = parseInt(page);
+
+//     const limitNumber = parseInt(limit);
+
+//     const skip = (pageNumber - 1) * limitNumber;
+
+//     const query = {
+//       categories: {
+//         $in: [categoryId],
+//       },
+
+//       type: 1,
+//     };
+
+//     const news = await News.find(query)
+//       .select("-translations")
+//       .populate("categories", "name slug _id")
+//       .sort({
+//         createdAt: -1,
+//       })
+//       .skip(skip)
+//       .limit(limitNumber);
+
+
+
+//     const total = await News.countDocuments(query);
+
+//     return res.status(200).json({
+//       status: true,
+//       totalPages: Math.ceil(total / limitNumber),
+//       total,
+//       data: news,
+//     });
+//   } catch (error) {
+//     console.error("Get News By Category Error:", error);
+
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
 
 export const getNewsBySlug = async (req, res) => {
   try {

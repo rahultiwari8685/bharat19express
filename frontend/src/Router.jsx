@@ -1,64 +1,87 @@
+import {
+  createBrowserRouter,
+  RouterProvider,
+} from "react-router-dom";
 
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import About from "./pages/home/about";
 import Contact from "./pages/home/contact";
 import Post1 from "./pages/home/post1";
 import LayoutTheme2 from "./component/Layout/LayoutTheme2";
 import HomeTwo from "./pages/homeTwo";
-import HomeTwoBusiness from "./pages/homeTwo/business";
-import HomeTwoEntertainment from "./pages/homeTwo/entertainment";
+import Category from "./pages/home/category";
+
 import HomeTwoFeature from "./pages/homeTwo/Feature";
 import HomeTwoTrending from "./pages/homeTwo/trending";
-import HomeTwoSports from "./pages/homeTwo/sports";
 import HomeTwoArchive from "./pages/homeTwo/archive";
+
 import HomeTwoPost2 from "./pages/homeTwo/post2";
 import HomeTwoPost3 from "./pages/homeTwo/post3";
+
 import HomeTwoVideoPost1 from "./pages/homeTwo/video_post1";
 import HomeTwoVideoPost2 from "./pages/homeTwo/video_post2";
 import HomeTwoVideoPost3 from "./pages/homeTwo/video_post3";
+
 import HomeTwoAudioPost1 from "./pages/homeTwo/audio_post1";
 import HomeTwoAudioPost2 from "./pages/homeTwo/audio_post2";
 import HomeTwoAudioPost3 from "./pages/homeTwo/audio_post3";
+
 import HomeTwoLeftPost2 from "./pages/homeTwo/left_post2";
 
-import Category from "./pages/home/category";
 import SubscriberLogin from "./pages/homeTwo/subscriberLogin";
 import SubscriberRegister from "./pages/homeTwo/subscriberRegister";
+
 import Epaper from "./pages/homeTwo/epaper/Epaper";
 import EpaperReader from "./pages/homeTwo/epaper/EpaperReader";
+
 import Gallery from "./pages/homeTwo/Gallery";
 import Privacy from "./pages/homeTwo/privacy";
 import SearchNews from "./pages/homeTwo/searchNews";
 import Career from "./pages/homeTwo/career/Career";
+
 const router = createBrowserRouter([
   {
     path: "/",
     Component: LayoutTheme2,
+
     children: [
       {
         index: true,
         element: <HomeTwo />,
       },
+
+      /* STATIC PAGES */
+
       {
-        path: "category/:categoryId",
-        element: <Category />,
-      },
-      { path: "/login", element: <SubscriberLogin /> },
-      { path: "/register", element: <SubscriberRegister /> },
-      { path: "/search", element: <SearchNews /> },
-      { path: "/epaper", element: <Epaper /> },
-      { path: "/career", element: <Career /> },
-      
-      { path: "/gallery", element: <Gallery /> },
-      { path: "/privacy", element: <Privacy /> },
-      { path: "/epaper/read/:id", element: <EpaperReader /> },
-      {
-        path: "business",
-        element: <HomeTwoBusiness />,
+        path: "login",
+        element: <SubscriberLogin />,
       },
       {
-        path: "entertainment",
-        element: <HomeTwoEntertainment />,
+        path: "register",
+        element: <SubscriberRegister />,
+      },
+      {
+        path: "search",
+        element: <SearchNews />,
+      },
+      {
+        path: "epaper",
+        element: <Epaper />,
+      },
+      {
+        path: "epaper/read/:id",
+        element: <EpaperReader />,
+      },
+      {
+        path: "career",
+        element: <Career />,
+      },
+      {
+        path: "gallery",
+        element: <Gallery />,
+      },
+      {
+        path: "privacy",
+        element: <Privacy />,
       },
       {
         path: "features",
@@ -67,10 +90,6 @@ const router = createBrowserRouter([
       {
         path: "trending",
         element: <HomeTwoTrending />,
-      },
-      {
-        path: "sports",
-        element: <HomeTwoSports />,
       },
       {
         path: "about",
@@ -85,10 +104,8 @@ const router = createBrowserRouter([
         element: <Contact />,
       },
 
-      {
-        path: "/:categorySlug/:slug",
-        element: <Post1 />,
-      },
+      /* OTHER EXISTING PAGES */
+
       {
         path: "post2",
         element: <HomeTwoPost2 />,
@@ -125,9 +142,29 @@ const router = createBrowserRouter([
         path: "left_post2",
         element: <HomeTwoLeftPost2 />,
       },
+
+      /* OLD CATEGORY URL SUPPORT */
+
+      {
+        path: "category/:categorySlug",
+        element: <Category />,
+      },
+
+      /* DYNAMIC CATEGORY PAGE */
+
+      {
+        path: ":categorySlug",
+        element: <Category />,
+      },
+
+      /* NEWS DETAIL PAGE */
+
+      {
+        path: ":categorySlug/:slug",
+        element: <Post1 />,
+      },
     ],
   },
- 
 ]);
 
 function Router() {

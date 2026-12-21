@@ -1,250 +1,212 @@
-// import React, { useState, useEffect } from "react";
-// import { Link, useParams } from "react-router-dom";
-
-// import BreadCrumb from "../../../component/BreadCrumb";
-// import FontAwesome from "../../../component/uiStyle/FontAwesome";
-// import WidgetTab from "../../../component/WidgetTab";
-// import WidgetTrendingNews from "../../../component/WidgetTrendingNews";
-// import NewsLetter from "../../../component/NewsLetter";
-// import FollowUs from "../../../component/FollowUs";
-// import FeatureNewsAll from "../../../component/FeatureNewsAll";
-// import BannerSection from "../../../component/BannerSection";
-
-// // Image
-// import banner2 from "../../../assets/img/ad/ad-2.jpg";
-
-// const API = "https://api.bharat19express.com";
-
-// function Category() {
-//   const { categoryId } = useParams();
-
-//   const [news, setNews] = useState([]);
-//   const [categoryName, setCategoryName] = useState("");
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//     fetchCategoryNews();
-//   }, [categoryId]);
-
-//   const fetchCategoryNews = async () => {
-//     try {
-//       setLoading(true);
-
-//       const res = await fetch(
-//         `${API}/api/news/category/${categoryId}?page=1&limit=10`,
-//       );
-
-//       const data = await res.json();
-
-//       // if (data.status) {
-//       //   setNews(data.data);
-
-//       if (data.status) {
-//         const videoPosts = data.data.filter((item) => item.videoType === 2);
-
-//         setNews(videoPosts);
-
-//         if (data.data.length > 0) {
-//           const currentCategory = data.data[0].categories.find(
-//             (cat) => cat._id === categoryId,
-//           );
-
-//           setCategoryName(
-//             currentCategory?.name || data.data[0].categories[0].name,
-//           );
-//         }
-//       }
-//     } catch (err) {
-//       console.log(err);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   if (loading) {
-//     return (
-//       <div className="container text-center py-5">
-//         <h3>Loading...</h3>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <>
-//       <BreadCrumb title={categoryName} />
-
-//       <div className="archives padding-top-30">
-//         <div className="container">
-//           <div className="row">
-//             {/* Left Side */}
-
-//             <div className="col-md-6 col-lg-8">
-//               <div className="row">
-//                 <div className="col-12">
-//                   <div className="categories_title">
-//                     <h5>
-//                       Category :<Link to="#"> {categoryName}</Link>
-//                     </h5>
-//                   </div>
-//                 </div>
-//               </div>
-
-//               <FeatureNewsAll features={news} />
-//             </div>
-
-//             {/* Right Side */}
-
-//             <div className="col-md-6 col-lg-4">
-//               <WidgetTab categoryId={categoryId} />
-
-//               <WidgetTrendingNews />
-
-//               {/* <NewsLetter />
-
-//               <FollowUs title="Follow Us" />
-
-//               <div className="banner2 mb30">
-//                 <Link to="/">
-//                   <img src={banner2} alt="banner" />
-//                 </Link>
-//               </div> */}
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-
-//       <div className="space-70" />
-
-//       <BannerSection />
-//     </>
-//   );
-// }
-
-// export default Category;
-
 import React, { useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+
+import {
+  useParams,
+  useLocation,
+  Navigate,
+} from "react-router-dom";
+
 import { useTranslation } from "react-i18next";
 
-import BreadCrumb from "../../../component/BreadCrumb";
-import FontAwesome from "../../../component/uiStyle/FontAwesome";
 import WidgetTab from "../../../component/WidgetTab";
 import WidgetTrendingNews from "../../../component/WidgetTrendingNews";
-import NewsLetter from "../../../component/NewsLetter";
-import FollowUs from "../../../component/FollowUs";
 import FeatureNewsAll from "../../../component/FeatureNewsAll";
 import BannerSection from "../../../component/BannerSection";
-
-import banner2 from "../../../assets/img/ad/ad-2.jpg";
 
 const API = "https://api.bharat19express.com";
 
 function Category() {
-  const { categoryId } = useParams();
+  const { categorySlug } = useParams();
+  const location = useLocation();
 
   const { t, i18n } = useTranslation();
 
   const [news, setNews] = useState([]);
-  const [categoryName, setCategoryName] = useState("");
+  const [category, setCategory] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchCategoryNews();
-  }, [categoryId, i18n.resolvedLanguage]);
+    const controller = new AbortController();
 
-  const fetchCategoryNews = async () => {
-    try {
-      setLoading(true);
-
-      const language = i18n.resolvedLanguage || "en";
-
-      const res = await fetch(
-        `${API}/api/news/category/${categoryId}?page=1&limit=24&lang=${language}`,
-      );
-
-      const data = await res.json();
-
-      if (data.status) {
-        const videoPosts = data.data.filter((item) => item.videoType === 2);
-
-        setNews(videoPosts);
-
-        if (data.data.length > 0) {
-          const currentCategory = data.data[0].categories?.find(
-            (cat) => cat._id === categoryId,
-          );
-
-          setCategoryName(
-            currentCategory?.name || data.data[0].categories?.[0]?.name || "",
-          );
-        } else {
-          setCategoryName("");
-        }
-      } else {
+    const fetchCategoryNews = async () => {
+      try {
+        setLoading(true);
+        setError("");
         setNews([]);
-        setCategoryName("");
+        setCategory(null);
+
+        if (!categorySlug) {
+          throw new Error("Category is required");
+        }
+
+        const language =
+          i18n.resolvedLanguage || "en";
+
+        const res = await fetch(
+          `${API}/api/news/category/${encodeURIComponent(
+            categorySlug
+          )}?page=1&limit=24&lang=${encodeURIComponent(
+            language
+          )}`,
+          {
+            signal: controller.signal,
+          }
+        );
+
+        const data = await res.json();
+
+        if (!res.ok || !data.status) {
+          throw new Error(
+            data.message || "Unable to load category"
+          );
+        }
+
+        const allNews = Array.isArray(data.data)
+          ? data.data
+          : [];
+
+        const articles = allNews.filter(
+          (item) => Number(item.videoType) === 2
+        );
+
+        if (!controller.signal.aborted) {
+          setNews(articles);
+          setCategory(data.category);
+        }
+
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          console.error("Category News Error:", err);
+
+          setNews([]);
+          setCategory(null);
+          setError(
+            err.message || "Unable to load news"
+          );
+        }
+
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
-    } catch (err) {
-      console.log("Category News Error:", err);
-      setNews([]);
-      setCategoryName("");
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+
+    fetchCategoryNews();
+
+    return () => controller.abort();
+
+  }, [categorySlug, i18n.resolvedLanguage]);
+
+  /* LOADING STATE */
 
   if (loading) {
     return (
       <div className="container text-center py-5">
-        <h3>{t("loading") || "Loading..."}</h3>
+        <h3>
+          {t("loading", {
+            defaultValue: "Loading...",
+          })}
+        </h3>
       </div>
     );
   }
 
+  /* ERROR STATE */
+
+  if (error) {
+    return (
+      <div className="container text-center py-5">
+        <h4>{error}</h4>
+      </div>
+    );
+  }
+
+  /* REDIRECT OLD CATEGORY ID URL */
+
+  const canonicalPath = category?.slug
+    ? `/${encodeURIComponent(category.slug)}`
+    : null;
+
+  if (
+    canonicalPath &&
+    location.pathname !== canonicalPath
+  ) {
+    return (
+      <Navigate
+        to={`${canonicalPath}${location.search}${location.hash}`}
+        replace
+      />
+    );
+  }
+
+  /* CATEGORY PAGE */
+
   return (
     <>
-      {/* <BreadCrumb title={categoryName} /> */}
-
       <div className="archives padding-top-30">
         <div className="container">
           <div className="row">
-            {/* Left Side */}
+
+            {/* MAIN CONTENT */}
+
             <div className="col-md-6 col-lg-8">
+
               <div className="row">
                 <div className="col-12">
                   <div className="categories_title">
                     <h5>
-                      {t("category") || "Category"} :
-                      <Link to="#"> {categoryName}</Link>
+                      {t("category", {
+                        defaultValue: "Category",
+                      })}
+                      :{" "}
+
+                      <span
+                        style={{
+                          textTransform: "capitalize",
+                        }}
+                      >
+                        {category?.name ||
+                          categorySlug.replace(/-/g, " ")}
+                      </span>
                     </h5>
                   </div>
                 </div>
               </div>
 
-              <FeatureNewsAll features={news} />
+              {news.length > 0 ? (
+                <FeatureNewsAll features={news} />
+              ) : (
+                <div className="text-center py-5">
+                  <h5>No articles found</h5>
+
+                  <p>
+                    No news articles are currently
+                    available in this category.
+                  </p>
+                </div>
+              )}
+
             </div>
 
-            {/* Right Side */}
+            {/* SIDEBAR */}
+
             <div className="col-md-6 col-lg-4">
-              <WidgetTab categoryId={categoryId} />
+
+              {category?._id && (
+                <WidgetTab
+                  categoryId={category._id}
+                />
+              )}
 
               <WidgetTrendingNews />
 
-              {/* <NewsLetter />
-
-              <FollowUs title="Follow Us" />
-
-              <div className="banner2 mb30">
-                <Link to="/">
-                  <img src={banner2} alt="banner" />
-                </Link>
-              </div> */}
             </div>
+
           </div>
         </div>
       </div>
-
-      {/* <div className="space-70" /> */}
 
       <BannerSection />
     </>

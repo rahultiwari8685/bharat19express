@@ -353,7 +353,7 @@ const MainMenuTwo = () => {
                           >
 
                             <NavLink
-                              to={`/category/${parent._id}`}
+                              to={`/${parent.slug}`}
                               className="menu-dropdown"
                             >
                               {parent.name}
@@ -370,7 +370,7 @@ const MainMenuTwo = () => {
                                   <li key={child._id}>
 
                                     <NavLink
-                                      to={`/category/${child._id}`}
+                                      to={`/${child.slug}`}
                                     >
                                       {child.name}
                                     </NavLink>
@@ -421,7 +421,7 @@ const MainMenuTwo = () => {
                                 >
 
                                   <NavLink
-                                    to={`/category/${parent._id}`}
+                                    to={`/${parent.slug}`}
                                   >
                                     {parent.name}
                                   </NavLink>
@@ -433,7 +433,7 @@ const MainMenuTwo = () => {
                                         <li key={child._id}>
 
                                           <NavLink
-                                            to={`/category/${child._id}`}
+                                            to={`/${child.slug}`}
                                           >
                                             {child.name}
                                           </NavLink>
