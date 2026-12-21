@@ -35,7 +35,8 @@ const LayoutTheme2 = ({ children }) => {
 
       {/* Hide sidebar advertisements only on Career page */}
 
-      {!isCareerPage && <SidebarAds />}
+      {/* {!isCareerPage && <SidebarAds />} */}
+      <SidebarAds />
 
       {/* Scroll to Top */}
 
