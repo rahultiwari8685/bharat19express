@@ -14,7 +14,7 @@ import {
   CheckCircle2,
   Copy,
 } from "lucide-react";
-import heroImage from "./assets/career-hero.webp";
+import heroImage from "./assets/career-hero.png";
 import "./Career.css";
 
 const API = "https://api.bharat19express.com";
