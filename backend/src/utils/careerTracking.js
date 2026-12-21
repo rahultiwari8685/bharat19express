@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomInt } from "node:crypto";
 
 export const phoneOf = (value) =>
   typeof value === "string"
@@ -8,11 +8,14 @@ export const phoneOf = (value) =>
         .replace(/^\+91/, "")
     : "";
 
+
 export const validPhone = (phone) =>
   /^[6-9]\d{9}$/.test(phone);
 
+
 export const newApplicationNumber = () =>
-  "B19-" + randomBytes(16).toString("hex").toUpperCase();
+  `B19-${randomInt(100000, 1000000)}`;
+
 
 export const trackingFilter = (
   applicationNumber,
@@ -27,20 +30,22 @@ export const trackingFilter = (
 
   const phone = phoneOf(inputPhone);
 
-  // Mobile number is mandatory for every application.
   if (!validPhone(phone)) {
     return null;
   }
 
-  // New application number
-  if (/^B19-[A-F0-9]{32}$/.test(reference)) {
+  if (
+    /^B19-\d{6}$/.test(reference) ||
+    /^B19-\d{4}-\d{6}$/.test(reference) ||
+    /^B19-[A-F0-9]{16}$/.test(reference) ||
+    /^B19-[A-F0-9]{32}$/.test(reference)
+  ) {
     return {
       applicationNumber: reference,
       phone,
     };
   }
 
-  // Support old applications using MongoDB ID
   if (/^[a-f\d]{24}$/i.test(raw)) {
     return {
       _id: raw,
@@ -50,6 +55,7 @@ export const trackingFilter = (
 
   return null;
 };
+
 
 export const publicData = (item) => ({
   applicationNumber:

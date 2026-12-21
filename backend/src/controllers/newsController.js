@@ -489,15 +489,12 @@ export const getAllNewsByCategory = async (req, res) => {
 
     let category = null;
 
-    // Support existing Android and iOS applications
-    // that send a MongoDB category ID.
     if (/^[a-f\d]{24}$/i.test(categoryId)) {
       category = await Category.findById(categoryId)
         .select("_id name slug")
         .lean();
     }
 
-    // Support SEO-friendly website category URLs.
     if (!category) {
       category = await Category.findOne({
         slug: categoryId,

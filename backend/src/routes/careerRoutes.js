@@ -24,18 +24,10 @@ const router = express.Router();
 
 const indianStates = getAllStates();
 
-// ==========================================
-// Disable caching for career APIs
-// ==========================================
-
 router.use((req, res, next) => {
   res.set("Cache-Control", "private, no-store");
   next();
 });
-
-// ==========================================
-// Application Rate Limiter
-// ==========================================
 
 const applicationLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -53,10 +45,6 @@ const applicationLimiter = rateLimit({
   },
 });
 
-// ==========================================
-// Tracking Rate Limiter
-// ==========================================
-
 const trackingLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
 
@@ -72,10 +60,6 @@ const trackingLimiter = rateLimit({
       "बहुत अधिक प्रयास। कृपया 15 मिनट बाद पुनः प्रयास करें।",
   },
 });
-
-// ==========================================
-// Passport Photograph Upload Configuration
-// ==========================================
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -105,9 +89,6 @@ const upload = multer({
   },
 });
 
-// ==========================================
-// Photograph Upload Middleware
-// ==========================================
 
 const uploadProfileImage = (req, res, next) => {
   if (!req.is("multipart/form-data")) {
@@ -137,10 +118,6 @@ const uploadProfileImage = (req, res, next) => {
   });
 };
 
-// ==========================================
-// Submit New Career Application
-// POST /api/careers/applications
-// ==========================================
 
 router.post(
   "/applications",
@@ -316,11 +293,6 @@ router.post(
     }
   }
 );
-
-// ==========================================
-// Track Application Status Without OTP
-// POST /api/careers/track
-// ==========================================
 
 router.post(
   "/track",
