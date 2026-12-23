@@ -53,7 +53,23 @@ const statusMessages = {
   selected: "आपका आवेदन चयनित है। आगे की जानकारी के लिए टीम के संपर्क की प्रतीक्षा करें।",
   rejected: "इस चयन प्रक्रिया में आपका आवेदन चयनित नहीं हुआ।",
 };
-const blank = { name: "", phone: "", state: "", district: "", area: "", position: "", medium: "", experience: "", skills: [], newsIdea: "", workLink: "", consent: false };
+
+const blank = {
+  name: "",
+  phone: "",
+  email: "",
+  state: "",
+  district: "",
+  area: "",
+  position: "",
+  medium: "",
+  experience: "",
+  skills: [],
+  newsIdea: "",
+  workLink: "",
+  consent: false,
+};
+
 const indianStates = [...getAllStates()].sort((a, b) => a.name.localeCompare(b.name));
 const normalizePhone = value => value.trim().replace(/[\s()-]/g, "").replace(/^\+91/, "");
 const dateText = value => {
@@ -157,6 +173,14 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
     e.preventDefault(); if (submitLock.current) return;
     setError(""); setCopyMessage("");
     const phone = normalizePhone(form.phone);
+    const email = form.email.trim().toLowerCase();
+
+    if (
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      return setError("कृपया सही ईमेल आईडी दर्ज करें।");
+    }
     if (form.name.trim().length < 2) return setError("कृपया अपना पूरा नाम दर्ज करें।");
     if (!/^[6-9]\d{9}$/.test(phone)) return setError("सही 10 अंकों का मोबाइल नंबर दर्ज करें।");
     if (!selectedState || !districts.includes(form.district)) return setError("सही राज्य और जिला चुनें।");
@@ -167,7 +191,14 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
     submitLock.current = true; setSubmitting(true);
     try {
       const data = new FormData();
-      data.append("application", JSON.stringify({ ...form, phone }));
+      data.append(
+        "application",
+        JSON.stringify({
+          ...form,
+          phone,
+          email,
+        })
+      );
       data.append("profileImage", photo);
       const response = await fetch(endpoint + "/applications", { method: "POST", body: data });
       const result = await response.json().catch(() => null);
@@ -191,19 +222,19 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
     setResults(null);
     const applicationNumber = trackNumber.trim();
     const phone = normalizePhone(trackPhone);
- if (
-  !(
-    /^B19-\d{6}$/i.test(applicationNumber) ||
-    /^B19-\d{4}-\d{6}$/i.test(applicationNumber) ||
-    /^B19-[A-F0-9]{16}$/i.test(applicationNumber) ||
-    /^B19-[A-F0-9]{32}$/i.test(applicationNumber) ||
-    /^[a-fA-F0-9]{24}$/.test(applicationNumber)
-  )
-) {
-  return setTrackError(
-    "कृपया सही आवेदन संख्या दर्ज करें।"
-  );
-}
+    if (
+      !(
+        /^B19-\d{6}$/i.test(applicationNumber) ||
+        /^B19-\d{4}-\d{6}$/i.test(applicationNumber) ||
+        /^B19-[A-F0-9]{16}$/i.test(applicationNumber) ||
+        /^B19-[A-F0-9]{32}$/i.test(applicationNumber) ||
+        /^[a-fA-F0-9]{24}$/.test(applicationNumber)
+      )
+    ) {
+      return setTrackError(
+        "कृपया सही आवेदन संख्या दर्ज करें।"
+      );
+    }
     if (!/^[6-9]\d{9}$/.test(phone)) {
       return setTrackError("आवेदन के समय दर्ज किया गया सही मोबाइल नंबर डालें।");
     }
@@ -340,6 +371,19 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
                   <div className="cv2-fields">
                     <label>पूरा नाम *<input name="name" autoComplete="name" value={form.name} onChange={update} required minLength={2} maxLength={100} placeholder="अपना पूरा नाम" /></label>
                     <label>मोबाइल एवं WhatsApp नंबर *<input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={update} required maxLength={18} placeholder="10 अंकों का मोबाइल नंबर" /></label>
+                    <label>
+                      ईमेल आईडी *
+                      <input
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        value={form.email}
+                        onChange={update}
+                        required
+                        maxLength={254}
+                        placeholder="अपनी ईमेल आईडी दर्ज करें"
+                      />
+                    </label>
                     <label>राज्य *<select name="state" value={form.state} onChange={update} required autoComplete="address-level1"><option value="">राज्य चुनें</option>{indianStates.map(s => <option key={s.code} value={s.name}>{s.name}</option>)}</select></label>
                     <label>जनपद *<select name="district" value={form.district} onChange={update} disabled={!selectedState} required autoComplete="address-level2"><option value="">{selectedState ? "जनपद चुनें" : "पहले राज्य चुनें"}</option>{districts.map(d => <option key={d} value={d}>{d}</option>)}</select></label>
                     <label>शहर, तहसील या ब्लॉक *<input name="area" value={form.area} onChange={update} required maxLength={100} placeholder="अपना कार्यक्षेत्र" /></label>

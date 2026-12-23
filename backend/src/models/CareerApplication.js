@@ -46,6 +46,14 @@ const careerApplicationSchema = new mongoose.Schema(
       match: /^[6-9]\d{9}$/,
     },
 
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      maxlength: 254,
+      default: "",
+    },
+
     state: {
       type: String,
       trim: true,

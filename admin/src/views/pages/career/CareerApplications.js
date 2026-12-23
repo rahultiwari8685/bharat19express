@@ -64,7 +64,6 @@ const positionNames = {
 }
 
 
-// Format date in Indian timezone
 const formatDate = (value) => {
   if (!value) return '-'
 
@@ -83,8 +82,6 @@ const formatDate = (value) => {
   })
 }
 
-
-// Get existing admin login token
 const getAdminToken = () => {
   const storedLogin =
     secureLocalStorage.getItem('logininfo')
@@ -105,7 +102,6 @@ const getAdminToken = () => {
   return token
 }
 
-// API request with admin authentication
 const apiRequest = async (url, options = {}) => {
   const token = getAdminToken()
 
@@ -132,8 +128,6 @@ const apiRequest = async (url, options = {}) => {
   return result
 }
 
-
-// Validate previous work link
 const getValidLink = (value) => {
   if (!value) return ''
 
@@ -148,10 +142,6 @@ const getValidLink = (value) => {
   }
 }
 
-
-// ========================================
-// APPLICANT PASSPORT SIZE PHOTO
-// ========================================
 
 const ApplicantPhoto = ({ application }) => {
   const [photoUrl, setPhotoUrl] = useState('')
@@ -307,10 +297,6 @@ const CareerApplications = () => {
   const [saving, setSaving] = useState(false)
 
 
-  // ===============================
-  // FETCH PAGINATED APPLICATIONS
-  // ===============================
-
   useEffect(() => {
     const controller = new AbortController()
 
@@ -375,10 +361,6 @@ const CareerApplications = () => {
   }, [currentPage, search, statusFilter, refreshKey])
 
 
-  // ===============================
-  // FETCH APPLICATION DETAILS
-  // ===============================
-
   useEffect(() => {
     if (!selectedId) return
 
@@ -422,10 +404,6 @@ const CareerApplications = () => {
 
   }, [selectedId])
 
-
-  // ===============================
-  // UPDATE APPLICATION STATUS
-  // ===============================
 
   const updateStatus = async () => {
     if (
@@ -471,7 +449,7 @@ const CareerApplications = () => {
   }
 
 
-  // Search applications
+
   const handleSearch = (event) => {
     event.preventDefault()
 
@@ -480,8 +458,6 @@ const CareerApplications = () => {
     setCurrentPage(1)
   }
 
-
-  // Open details modal
   const viewDetails = (id) => {
     setApplication(null)
     setSelectedStatus('')
@@ -491,7 +467,6 @@ const CareerApplications = () => {
   }
 
 
-  // Close details modal
   const closeModal = () => {
     if (saving) return
 
@@ -500,8 +475,6 @@ const CareerApplications = () => {
     setDetailError('')
   }
 
-
-  // Pagination numbers
   const paginationPages = [
     ...new Set([
       1,
@@ -523,8 +496,6 @@ const CareerApplications = () => {
 
   return (
     <CCard className="shadow-sm border-0 rounded-4">
-
-      {/* PAGE HEADER */}
 
       <CCardHeader className="bg-dark text-white px-4 py-3">
 
@@ -559,8 +530,6 @@ const CareerApplications = () => {
 
 
       <CCardBody>
-
-        {/* SEARCH AND FILTER */}
 
         <form
           className="row g-2 mb-3"
@@ -668,8 +637,6 @@ const CareerApplications = () => {
 
           <>
 
-            {/* APPLICATION TABLE */}
-
             <CTable
               align="middle"
               hover
@@ -698,17 +665,8 @@ const CareerApplications = () => {
                   <CTableHeaderCell>
                     State
                   </CTableHeaderCell>
-
                   <CTableHeaderCell>
-                    District
-                  </CTableHeaderCell>
-
-                  <CTableHeaderCell>
-                    Position
-                  </CTableHeaderCell>
-
-                  <CTableHeaderCell>
-                    Experience
+                    Email
                   </CTableHeaderCell>
 
                   <CTableHeaderCell>
@@ -769,20 +727,10 @@ const CareerApplications = () => {
                       <CTableDataCell>
                         {item.state || '-'}
                       </CTableDataCell>
-
                       <CTableDataCell>
-                        {item.district || '-'}
+                        {item.email || '-'}
                       </CTableDataCell>
 
-                      <CTableDataCell>
-                        {positionNames[item.position] ||
-                          item.position ||
-                          '-'}
-                      </CTableDataCell>
-
-                      <CTableDataCell className="text-capitalize">
-                        {item.experience || '-'}
-                      </CTableDataCell>
 
                       <CTableDataCell>
 
@@ -945,10 +893,6 @@ const CareerApplications = () => {
 
       </CCardBody>
 
-
-      {/* ==============================
-            APPLICATION DETAILS MODAL
-          ============================== */}
 
       <CModal
         visible={Boolean(selectedId)}

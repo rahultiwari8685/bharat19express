@@ -8,7 +8,7 @@ import {
 
 const router = express.Router();
 
-// Allowed application statuses
+
 const allowedStatuses = [
   "pending",
   "reviewing",
@@ -17,16 +17,14 @@ const allowedStatuses = [
   "rejected",
 ];
 
-// Disable caching for private applicant information
+
 router.use((req, res, next) => {
   res.set("Cache-Control", "private, no-store");
   next();
 });
 
-// Admin authentication
 router.use(verifyUser, requireAdmin);
 
-// Escape special characters in search
 const escapeRegex = (value) => {
   return value.replace(
     /[.*+?^${}()|[\]\\]/g,
@@ -34,7 +32,6 @@ const escapeRegex = (value) => {
   );
 };
 
-// Validate MongoDB ID
 const isValidId = (id) => {
   return (
     typeof id === "string" &&
@@ -42,9 +39,6 @@ const isValidId = (id) => {
   );
 };
 
-// =========================================
-// SELECT APPLICATION FIELDS
-// =========================================
 
 const listFields =
   "applicationNumber hasPhoto name phone state district area position experience status createdAt";
@@ -52,9 +46,6 @@ const listFields =
 const detailFields =
   `${listFields} medium skills newsIdea workLink consent consentAt updatedAt`;
 
-// =========================================
-// GET ALL CAREER APPLICATIONS
-// =========================================
 
 router.get("/applications", async (req, res) => {
   try {
@@ -141,8 +132,6 @@ router.get("/applications", async (req, res) => {
 
     const skip = (page - 1) * limit;
 
-    // Fetch only requested page
-    // Do not load passport image binary data
 
     const applications = await CareerApplication
       .find(filter)
@@ -185,10 +174,6 @@ router.get("/applications", async (req, res) => {
     });
   }
 });
-
-// =========================================
-// GET SINGLE APPLICATION DETAILS
-// =========================================
 
 router.get("/applications/:id", async (req, res) => {
   try {
@@ -237,10 +222,6 @@ router.get("/applications/:id", async (req, res) => {
   }
 });
 
-// =========================================
-// GET APPLICANT PASSPORT SIZE PHOTO
-// ADMIN ONLY
-// =========================================
 
 router.get(
   "/applications/:id/photo",
@@ -318,9 +299,6 @@ router.get(
   }
 );
 
-// =========================================
-// UPDATE APPLICATION STATUS
-// =========================================
 
 router.patch(
   "/applications/:id/status",
