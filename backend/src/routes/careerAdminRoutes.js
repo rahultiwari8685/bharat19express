@@ -8,7 +8,6 @@ import {
 
 const router = express.Router();
 
-
 const allowedStatuses = [
   "pending",
   "reviewing",
@@ -16,7 +15,6 @@ const allowedStatuses = [
   "selected",
   "rejected",
 ];
-
 
 router.use((req, res, next) => {
   res.set("Cache-Control", "private, no-store");
@@ -39,9 +37,8 @@ const isValidId = (id) => {
   );
 };
 
-
 const listFields =
-  "applicationNumber hasPhoto name phone state district area position experience status createdAt";
+  "applicationNumber hasPhoto name phone email state district area position experience status createdAt";
 
 const detailFields =
   `${listFields} medium skills newsIdea workLink consent consentAt updatedAt`;
@@ -102,6 +99,7 @@ router.get("/applications", async (req, res) => {
         { applicationNumber: searchRegex },
         { name: searchRegex },
         { phone: searchRegex },
+        { email: searchRegex },
         { state: searchRegex },
         { district: searchRegex },
         { area: searchRegex },
@@ -235,9 +233,6 @@ router.get(
           message: "Invalid application ID",
         });
       }
-
-      // profileImage has select: false in the schema.
-      // Explicitly fetch it for this protected route.
 
       const application = await CareerApplication
         .findById(id)
