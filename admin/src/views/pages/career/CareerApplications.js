@@ -63,6 +63,16 @@ const positionNames = {
   cameraman: 'Cameraman',
 }
 
+const qualificationNames = {
+  '10th': '10th (High School)',
+  '12th': '12th (Intermediate)',
+  diploma: 'ITI / Diploma',
+  graduate: 'Graduation',
+  postgraduate: 'Post Graduation',
+  phd: 'Ph.D.',
+  other: 'Other',
+}
+
 
 const formatDate = (value) => {
   if (!value) return '-'
@@ -670,6 +680,10 @@ const CareerApplications = () => {
                   </CTableHeaderCell>
 
                   <CTableHeaderCell>
+                    Qualification
+                  </CTableHeaderCell>
+
+                  <CTableHeaderCell>
                     Status
                   </CTableHeaderCell>
 
@@ -731,6 +745,12 @@ const CareerApplications = () => {
                         {item.email || '-'}
                       </CTableDataCell>
 
+                      <CTableDataCell>
+                        {qualificationNames[item.highestQualification] ||
+                          item.highestQualification ||
+                          '-'}
+                      </CTableDataCell>
+
 
                       <CTableDataCell>
 
@@ -778,7 +798,7 @@ const CareerApplications = () => {
                   <CTableRow>
 
                     <CTableDataCell
-                      colSpan={1}
+                      colSpan={10}
                       className="text-center py-4"
                     >
                       {error
@@ -977,6 +997,13 @@ const CareerApplications = () => {
                   ],
 
                   ['Medium', application.medium],
+
+                  [
+                    'Highest Qualification',
+                    qualificationNames[application.highestQualification] ||
+                    application.highestQualification ||
+                    '-',
+                  ],
 
                   ['Experience', application.experience],
 

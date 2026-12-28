@@ -38,7 +38,7 @@ const isValidId = (id) => {
 };
 
 const listFields =
-  "applicationNumber hasPhoto name phone email state district area position experience status createdAt";
+  "applicationNumber hasPhoto name phone email highestQualification state district area position experience status createdAt";
 
 const detailFields =
   `${listFields} medium skills newsIdea workLink consent consentAt updatedAt`;
@@ -102,6 +102,7 @@ router.get("/applications", async (req, res) => {
         { email: searchRegex },
         { state: searchRegex },
         { district: searchRegex },
+        { highestQualification: searchRegex },
         { area: searchRegex },
         { position: positionRegex },
         { experience: searchRegex },

@@ -63,6 +63,7 @@ const blank = {
   area: "",
   position: "",
   medium: "",
+  highestQualification: "",
   experience: "",
   skills: [],
   newsIdea: "",
@@ -71,7 +72,9 @@ const blank = {
 };
 
 const indianStates = [...getAllStates()].sort((a, b) => a.name.localeCompare(b.name));
+
 const normalizePhone = value => value.trim().replace(/[\s()-]/g, "").replace(/^\+91/, "");
+
 const dateText = value => {
   if (!value) return "—";
   const date = new Date(value);
@@ -105,8 +108,6 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
   const trackLock = useRef(false);
   const selectedState = indianStates.find(s => s.name === form.state);
   const districts = selectedState ? [...new Set(getDistricts(selectedState.code))].sort((a, b) => a.localeCompare(b)) : [];
-
-
 
 
   useEffect(() => {
@@ -152,6 +153,7 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
     const { name, value, type, checked } = e.target;
     setForm(old => ({ ...old, [name]: type === "checkbox" ? checked : value, ...(name === "state" ? { district: "" } : {}) }));
   };
+
   const toggleSkill = value => setForm(old => ({ ...old, skills: old.skills.includes(value) ? old.skills.filter(s => s !== value) : [...old.skills, value] }));
   const selectPhoto = e => {
     setPhotoError("");
@@ -163,12 +165,14 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
     }
     setPhoto(file);
   };
+
   const jsonRequest = async (path, body) => {
     const response = await fetch(endpoint + path, { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", body: JSON.stringify(body) });
     const result = await response.json().catch(() => null);
     if (!response.ok || !result?.success) throw new Error(result?.message || "अनुरोध पूरा नहीं हो सका।");
     return result;
   };
+
   const submit = async e => {
     e.preventDefault(); if (submitLock.current) return;
     setError(""); setCopyMessage("");
@@ -185,10 +189,27 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
     if (!/^[6-9]\d{9}$/.test(phone)) return setError("सही 10 अंकों का मोबाइल नंबर दर्ज करें।");
     if (!selectedState || !districts.includes(form.district)) return setError("सही राज्य और जिला चुनें।");
     if (!photo) return setError("पासपोर्ट साइज फोटो लगाएं।");
+
+
+    if (
+      ![
+        "10th",
+        "12th",
+        "diploma",
+        "graduate",
+        "postgraduate",
+        "phd",
+        "other",
+      ].includes(form.highestQualification)
+    ) {
+      return setError("कृपया अपनी उच्चतम योग्यता चुनें।");
+    }
+
     if (!form.skills.length) return setError("कम से कम एक कौशल चुनें।");
     if (form.newsIdea.trim().length < 10) return setError("कृपया खबर का पूरा सुझाव दर्ज करें।");
     if (!form.consent) return setError("घोषणा एवं सहमति स्वीकार करें।");
     submitLock.current = true; setSubmitting(true);
+
     try {
       const data = new FormData();
       data.append(
@@ -200,21 +221,41 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
         })
       );
       data.append("profileImage", photo);
-      const response = await fetch(endpoint + "/applications", { method: "POST", body: data });
+
+      const response = await fetch(endpoint + "/applications", {
+        method: "POST",
+        body: data
+      });
+
       const result = await response.json().catch(() => null);
-      if (!response.ok || !result?.success || !(result.applicationNumber || result.applicationId)) throw new Error(result?.message || "आवेदन जमा नहीं हो सका।");
+
+      if (!response.ok || !result?.success || !(result.applicationNumber || result.applicationId))
+        throw new Error(result?.message || "आवेदन जमा नहीं हो सका।");
+
       setReceipt(result.applicationNumber || result.applicationId);
+
       setTrackNumber(result.applicationNumber || result.applicationId);
       setTrackPhone(phone); setResults(null); setTrackError("");
       setForm({ ...blank, skills: [] }); setPhoto(null); setPhotoError("");
       requestAnimationFrame(() => go("career-application"));
-    } catch (err) { setError(err.message || "नेटवर्क त्रुटि।"); }
-    finally { submitLock.current = false; setSubmitting(false); }
+    }
+    catch (err) {
+      setError(err.message || "नेटवर्क त्रुटि।");
+    }
+    finally {
+      submitLock.current = false; setSubmitting(false);
+    }
   };
+
   const copyReference = async () => {
-    try { await navigator.clipboard.writeText(receipt); setCopyMessage("आवेदन संख्या कॉपी हो गई।"); }
-    catch { setCopyMessage("आवेदन संख्या चुनकर कॉपी करें।"); }
+    try {
+      await navigator.clipboard.writeText(receipt); setCopyMessage("आवेदन संख्या कॉपी हो गई।");
+    }
+    catch {
+      setCopyMessage("आवेदन संख्या चुनकर कॉपी करें।");
+    }
   };
+
   const track = async (e) => {
     e.preventDefault();
     if (trackLock.current) return;
@@ -250,7 +291,6 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
       setTrackLoading(false);
     }
   };
-
 
   return (
     <main className="b19-career-v2" lang="hi" id="career-home">
@@ -307,12 +347,14 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
         </div>
 
       </section>
+
       <section id="career-positions" className="cv2-section">
         <div className="cv2-container">
           <h2>उपलब्ध पद</h2>
           <div className="cv2-role-grid">{cards.map(([label, Icon, position]) => <button type="button" className="cv2-role" key={label} onClick={() => apply(position)}><Icon size={34} strokeWidth={1.8} /><strong>{label}</strong></button>)}</div>
         </div>
       </section>
+
       <section id="career-process" className="cv2-section cv2-process">
         <div className="cv2-container">
           <h2>आवेदन प्रक्रिया</h2>
@@ -328,19 +370,12 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
               <ExternalLink size={18} />
             </button>
 
-            {/* <a
-    className="cv2-admin"
-    href={adminUrl}
-  >
-    <LockKeyhole size={17} />
-    व्यवस्थापक
-  </a> */}
 
           </div>
         </div>
       </section>
-      <div id="career-form-area">
 
+      <div id="career-form-area">
         <section
           id="career-application"
           className="cv2-section cv2-form-section"
@@ -384,11 +419,37 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
                         placeholder="अपनी ईमेल आईडी दर्ज करें"
                       />
                     </label>
-                    <label>राज्य *<select name="state" value={form.state} onChange={update} required autoComplete="address-level1"><option value="">राज्य चुनें</option>{indianStates.map(s => <option key={s.code} value={s.name}>{s.name}</option>)}</select></label>
+
+                    <label>राज्य *<select name="state" value={form.state} onChange={update} required autoComplete="address-level1">
+                      <option value="">राज्य चुनें</option>
+                      {indianStates.map(s => <option key={s.code} value={s.name}>{s.name}</option>)}
+                    </select>
+                    </label>
+
                     <label>जनपद *<select name="district" value={form.district} onChange={update} disabled={!selectedState} required autoComplete="address-level2"><option value="">{selectedState ? "जनपद चुनें" : "पहले राज्य चुनें"}</option>{districts.map(d => <option key={d} value={d}>{d}</option>)}</select></label>
                     <label>शहर, तहसील या ब्लॉक *<input name="area" value={form.area} onChange={update} required maxLength={100} placeholder="अपना कार्यक्षेत्र" /></label>
                     <label>पद चुनें *<select name="position" value={form.position} onChange={update} required><option value="">पद चुनें</option>{positions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
                     <label>कार्य का माध्यम *<select name="medium" value={form.medium} onChange={update} required><option value="">माध्यम चुनें</option><option value="channel">चैनल</option><option value="magazine">पत्रिका</option><option value="both">दोनों</option></select></label>
+                    <label>
+                      उच्चतम योग्यता *
+                      <select
+                        name="highestQualification"
+                        value={form.highestQualification}
+                        onChange={update}
+                        required
+                      >
+                        <option value="">अपनी उच्चतम योग्यता चुनें</option>
+                        <option value="10th">10वीं (हाईस्कूल)</option>
+                        <option value="12th">12वीं (इंटरमीडिएट)</option>
+                        <option value="diploma">आईटीआई / डिप्लोमा</option>
+                        <option value="graduate">स्नातक (Graduation)</option>
+                        <option value="postgraduate">
+                          स्नातकोत्तर (Post Graduation)
+                        </option>
+                        <option value="phd">पीएचडी (Ph.D.)</option>
+                        <option value="other">अन्य</option>
+                      </select>
+                    </label>
                     <label>पत्रकारिता का अनुभव *<select name="experience" value={form.experience} onChange={update} required><option value="">अनुभव चुनें</option><option value="fresher">नया अभ्यर्थी</option><option value="experienced">अनुभवी अभ्यर्थी</option></select></label>
                     <div className="cv2-full"><span className="cv2-label">आपके कौशल *</span><div className="cv2-skills">{skills.map(([id, label]) => <label className="cv2-check" key={id}><input type="checkbox" checked={form.skills.includes(id)} onChange={() => toggleSkill(id)} />{label}</label>)}</div></div>
                     <label className="cv2-full">अपने क्षेत्र की एक प्रमुख खबर का सुझाव *<textarea name="newsIdea" value={form.newsIdea} onChange={update} required minLength={10} maxLength={2000} rows={4} placeholder="अपने क्षेत्र की किसी महत्वपूर्ण खबर का संक्षिप्त विवरण दें..." /></label>
@@ -401,6 +462,7 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
               </form>}
           </div>
         </section>
+
         <section
           id="career-track"
           className="cv2-section cv2-track-section"

@@ -87,6 +87,21 @@ const careerApplicationSchema = new mongoose.Schema(
       required: true,
     },
 
+    highestQualification: {
+      type: String,
+      enum: [
+        "10th",
+        "12th",
+        "diploma",
+        "graduate",
+        "postgraduate",
+        "phd",
+        "other",
+        "",
+      ],
+      default: "",
+    },
+
     experience: {
       type: String,
       enum: EXPERIENCE,

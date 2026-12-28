@@ -118,7 +118,6 @@ const uploadProfileImage = (req, res, next) => {
   });
 };
 
-
 router.post(
   "/applications",
 
