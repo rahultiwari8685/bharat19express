@@ -152,6 +152,22 @@ router.post(
         });
       }
 
+      // Check whether phone or email already exists
+const existingApplication = await CareerApplication.exists({
+  $or: [
+    { phone: result.data.phone },
+    { email: result.data.email },
+  ],
+});
+
+if (existingApplication) {
+  return res.status(409).json({
+    success: false,
+    message:
+      "इस मोबाइल नंबर या ईमेल आईडी से पहले ही आवेदन किया जा चुका है।",
+  });
+}
+
       // Validate selected state
       const selectedState = indianStates.find(
         (state) => state.name === result.data.state

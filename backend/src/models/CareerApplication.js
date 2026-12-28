@@ -187,6 +187,16 @@ careerApplicationSchema.index({
   createdAt: -1,
 });
 
+careerApplicationSchema.index(
+  { phone: 1 },
+  { unique: true }
+);
+
+careerApplicationSchema.index(
+  { email: 1 },
+  { unique: true }
+);
+
 export default mongoose.models.CareerApplication ||
   mongoose.model(
     "CareerApplication",

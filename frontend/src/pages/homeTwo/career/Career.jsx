@@ -229,6 +229,15 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
 
       const result = await response.json().catch(() => null);
 
+      if (response.status === 409) {
+        setError(
+          result?.message ||
+          "इस मोबाइल नंबर या ईमेल आईडी से पहले ही आवेदन किया जा चुका है।"
+        );
+
+        return;
+      }
+
       if (!response.ok || !result?.success || !(result.applicationNumber || result.applicationId))
         throw new Error(result?.message || "आवेदन जमा नहीं हो सका।");
 
