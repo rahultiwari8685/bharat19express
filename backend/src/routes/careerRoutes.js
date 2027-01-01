@@ -309,6 +309,79 @@ if (existingApplication) {
   }
 );
 
+// router.post(
+//   "/track",
+
+//   trackingLimiter,
+
+//   async (req, res) => {
+//     try {
+//       const {
+//         applicationNumber,
+//         phone,
+//       } = req.body || {};
+
+//       // Validate application number and mobile number
+//       const filter = trackingFilter(
+//         applicationNumber,
+//         phone
+//       );
+
+//       if (!filter) {
+//         return res.status(400).json({
+//           success: false,
+
+//           message:
+//             "कृपया सही आवेदन संख्या और पंजीकृत मोबाइल नंबर दर्ज करें।",
+//         });
+//       }
+
+//       // Find matching application
+//       const application = await CareerApplication
+//         .findOne(filter)
+//         .select(
+//           "applicationNumber status position createdAt updatedAt"
+//         )
+//         .lean();
+
+//       if (!application) {
+//         return res.status(404).json({
+//           success: false,
+
+//           message:
+//             "आवेदन नहीं मिला। कृपया आवेदन संख्या और मोबाइल नंबर जांचें।",
+//         });
+//       }
+
+//       // Return only public tracking information
+//       return res.status(200).json({
+//         success: true,
+
+//         message:
+//           "आवेदन की स्थिति सफलतापूर्वक प्राप्त हुई।",
+
+//         data: [
+//           publicData(application),
+//         ],
+//       });
+
+//     } catch (error) {
+//       console.error(
+//         "Career Tracking Error:",
+//         error.name
+//       );
+
+//       return res.status(500).json({
+//         success: false,
+
+//         message:
+//           "आवेदन की स्थिति प्राप्त नहीं हो सकी। कृपया पुनः प्रयास करें।",
+//       });
+//     }
+//   }
+// );
+
+
 router.post(
   "/track",
 
@@ -340,7 +413,7 @@ router.post(
       const application = await CareerApplication
         .findOne(filter)
         .select(
-          "applicationNumber status position createdAt updatedAt"
+          "applicationNumber status statusNote position createdAt updatedAt"
         )
         .lean();
 
@@ -353,7 +426,7 @@ router.post(
         });
       }
 
-      // Return only public tracking information
+      // Return only permitted public information
       return res.status(200).json({
         success: true,
 
@@ -361,7 +434,14 @@ router.post(
           "आवेदन की स्थिति सफलतापूर्वक प्राप्त हुई।",
 
         data: [
-          publicData(application),
+          {
+            ...publicData(application),
+
+            statusNote:
+              typeof application.statusNote === "string"
+                ? application.statusNote
+                : "",
+          },
         ],
       });
 

@@ -162,6 +162,12 @@ const careerApplicationSchema = new mongoose.Schema(
 
       default: "pending",
     },
+    statusNote: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+      default: "",
+    },
   },
 
   {

@@ -1201,6 +1201,7 @@ import {
   CPaginationItem,
   CFormInput,
   CFormSelect,
+  CFormTextarea,
   CSpinner,
   CAlert,
   CModal,
@@ -1489,11 +1490,19 @@ const CareerApplications = () => {
   const [selectedId, setSelectedId] = useState('')
   const [application, setApplication] = useState(null)
   const [selectedStatus, setSelectedStatus] = useState('')
-
+  const [statusNote, setStatusNote] = useState('')
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState('')
   const [saving, setSaving] = useState(false)
 
+  const hasStatusChanges = Boolean(
+    application &&
+    (
+      selectedStatus !== application.status ||
+      statusNote.trim() !==
+      (application.statusNote || '').trim()
+    )
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -1584,6 +1593,7 @@ const CareerApplications = () => {
         setSelectedStatus(
           result.data.status || 'pending',
         )
+        setStatusNote(result.data.statusNote || '')
 
       } catch (err) {
         if (!controller.signal.aborted) {
@@ -1608,8 +1618,18 @@ const CareerApplications = () => {
       !application ||
       !selectedStatus ||
       saving ||
-      selectedStatus === application.status
+      !hasStatusChanges
     ) {
+      return
+    }
+
+    const cleanNote = statusNote.trim()
+
+    // Validate note length
+    if (cleanNote.length > 1000) {
+      setDetailError(
+        'Note cannot exceed 1000 characters'
+      )
       return
     }
 
@@ -1625,22 +1645,30 @@ const CareerApplications = () => {
 
           body: JSON.stringify({
             status: selectedStatus,
+
+            statusNote: cleanNote,
           }),
         },
       )
 
-      setSuccess(result.message)
+      setSuccess(
+        result.message ||
+        'Application status and note updated successfully'
+      )
 
       setSelectedId('')
       setApplication(null)
+      setSelectedStatus('')
+      setStatusNote('')
 
       setRefreshKey((value) => value + 1)
 
     } catch (err) {
       setDetailError(
         err.message ||
-        'Unable to update application status',
+        'Unable to update application status'
       )
+
     } finally {
       setSaving(false)
     }
@@ -1727,6 +1755,7 @@ const CareerApplications = () => {
   const viewDetails = (id) => {
     setApplication(null)
     setSelectedStatus('')
+    setStatusNote('')
     setDetailError('')
     setDetailLoading(true)
     setSelectedId(id)
@@ -1738,6 +1767,8 @@ const CareerApplications = () => {
 
     setSelectedId('')
     setApplication(null)
+    setSelectedStatus('')
+    setStatusNote('')
     setDetailError('')
   }
 
@@ -2392,9 +2423,18 @@ const CareerApplications = () => {
                 id="application-status"
                 value={selectedStatus}
                 disabled={saving}
-                onChange={(e) =>
-                  setSelectedStatus(e.target.value)
-                }
+                onChange={(e) => {
+                  const nextStatus = e.target.value
+
+                  setSelectedStatus(nextStatus)
+
+                  // Prevent accidentally sending the old status note
+                  setStatusNote(
+                    nextStatus === application?.status
+                      ? application.statusNote || ''
+                      : ''
+                  )
+                }}
               >
 
                 {statuses.map((status) => (
@@ -2410,6 +2450,49 @@ const CareerApplications = () => {
                 ))}
 
               </CFormSelect>
+
+
+              {/* NOTE FOR APPLICANT */}
+
+              <div className="mt-3">
+
+                <label
+                  htmlFor="application-status-note"
+                  className="fw-bold mb-2"
+                >
+                  Note for Applicant
+                </label>
+
+                <CFormTextarea
+                  id="application-status-note"
+                  rows={5}
+                  maxLength={1000}
+                  value={statusNote}
+                  disabled={saving}
+                  placeholder="Write a message for the applicant..."
+                  onChange={(e) =>
+                    setStatusNote(e.target.value)
+                  }
+                />
+
+                <div className="d-flex justify-content-between gap-2 mt-2">
+
+                  <small className="text-muted">
+
+                    This message will be visible to the applicant
+                    when checking their application status.
+
+                  </small>
+
+                  <small className="text-muted text-nowrap">
+
+                    {statusNote.length}/1000
+
+                  </small>
+
+                </div>
+
+              </div>
 
             </>
 
@@ -2434,14 +2517,15 @@ const CareerApplications = () => {
               saving ||
               detailLoading ||
               !application ||
-              selectedStatus === application?.status
+              !selectedStatus ||
+              !hasStatusChanges
             }
             onClick={updateStatus}
           >
 
             {saving
               ? 'Updating...'
-              : 'Update Status'}
+              : 'Update Status & Note'}
 
           </CButton>
 

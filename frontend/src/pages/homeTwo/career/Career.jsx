@@ -519,7 +519,28 @@ export default function Career({ apiBase = API, adminUrl = "https://admin.bharat
               {results !== null && <div className="cv2-results" aria-live="polite">{results.length ? results.map(item => <article key={item.applicationNumber} className="cv2-result">
                 <div className="cv2-result-top"><strong>{positionLabels[item.position] || item.position}</strong><span className={"cv2-status " + (statusLabels[item.status] ? item.status : "unknown")}>{statusLabels[item.status] || item.status}</span></div>
                 <p className="cv2-reference">आवेदन संख्या: {item.applicationNumber}</p><p className="cv2-muted">आवेदन: {dateText(item.appliedAt)} · अंतिम अपडेट: {dateText(item.updatedAt)}</p>
-                <p>{statusMessages[item.status] || ""}</p>
+                <p>
+                  {statusMessages[item.status] || ""}
+                </p>
+
+                {/* Admin message for applicant */}
+
+                {typeof item.statusNote === "string" &&
+                  item.statusNote.trim() && (
+
+                    <div className="cv2-status-note">
+
+                      <h4>
+                        भारत 19 एक्सप्रेस का संदेश
+                      </h4>
+
+                      <p>
+                        {item.statusNote}
+                      </p>
+
+                    </div>
+
+                  )}
               </article>) : <p>कोई आवेदन नहीं मिला।</p>}</div>}
             </div>
           </div>

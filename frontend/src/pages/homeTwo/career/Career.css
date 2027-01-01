@@ -281,3 +281,32 @@
 #career-form-area {
   scroll-margin-top: 90px;
 }
+
+
+/* Applicant status message */
+
+.cv2-status-note {
+  margin-top: 16px;
+  padding: 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid #2563eb;
+  border-radius: 8px;
+  color: #1e293b;
+}
+
+.cv2-status-note h4 {
+  margin: 0 0 8px;
+  color: #1d4ed8;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.cv2-status-note p {
+  margin: 0;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

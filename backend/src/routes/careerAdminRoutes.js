@@ -416,7 +416,7 @@ const listFields =
   "applicationNumber hasPhoto name phone email highestQualification state district area position experience status createdAt";
 
 const detailFields =
-  `${listFields} medium skills newsIdea workLink consent consentAt updatedAt`;
+  `${listFields} medium skills newsIdea workLink consent consentAt updatedAt statusNote`;
 
 
 // Get paginated applications
@@ -955,13 +955,16 @@ router.get("/applications/:id/photo", async (req, res) => {
 });
 
 
-// Update application status
+// Update application status and applicant note
 router.patch("/applications/:id/status", async (req, res) => {
   try {
     const { id } = req.params;
 
     const status = req.body?.status;
 
+    const rawNote = req.body?.statusNote;
+
+    // Validate application ID
     if (!isValidId(id)) {
       return res.status(400).json({
         success: false,
@@ -969,6 +972,7 @@ router.patch("/applications/:id/status", async (req, res) => {
       });
     }
 
+    // Validate application status
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
         success: false,
@@ -976,12 +980,38 @@ router.patch("/applications/:id/status", async (req, res) => {
       });
     }
 
+    // Validate note type
+    if (
+      rawNote !== undefined &&
+      typeof rawNote !== "string"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid note",
+      });
+    }
+
+    const statusNote =
+      typeof rawNote === "string"
+        ? rawNote.trim()
+        : "";
+
+    // Validate note length
+    if (statusNote.length > 1000) {
+      return res.status(400).json({
+        success: false,
+        message: "Note cannot exceed 1000 characters",
+      });
+    }
+
+    // Save status and note together
     const application =
       await CareerApplication.findByIdAndUpdate(
         id,
         {
           $set: {
             status,
+            statusNote,
           },
         },
         {
@@ -1001,7 +1031,10 @@ router.patch("/applications/:id/status", async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Application status updated successfully",
+
+      message:
+        "Application status and note updated successfully",
+
       data: application,
     });
 
@@ -1013,7 +1046,9 @@ router.patch("/applications/:id/status", async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Failed to update application status",
+
+      message:
+        "Failed to update application status",
     });
   }
 });
