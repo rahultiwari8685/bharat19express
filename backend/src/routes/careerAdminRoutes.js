@@ -1,4 +1,382 @@
+// import express from "express";
+// import CareerApplication from "../models/CareerApplication.js";
+
+// import {
+//   verifyUser,
+//   requireAdmin,
+// } from "../middlewares/authMiddleware.js";
+
+// const router = express.Router();
+
+// const allowedStatuses = [
+//   "pending",
+//   "reviewing",
+//   "shortlisted",
+//   "selected",
+//   "rejected",
+// ];
+
+// router.use((req, res, next) => {
+//   res.set("Cache-Control", "private, no-store");
+//   next();
+// });
+
+// router.use(verifyUser, requireAdmin);
+
+// const escapeRegex = (value) => {
+//   return value.replace(
+//     /[.*+?^${}()|[\]\\]/g,
+//     "\\$&"
+//   );
+// };
+
+// const isValidId = (id) => {
+//   return (
+//     typeof id === "string" &&
+//     /^[a-fA-F0-9]{24}$/.test(id)
+//   );
+// };
+
+// const listFields =
+//   "applicationNumber hasPhoto name phone email highestQualification state district area position experience status createdAt";
+
+// const detailFields =
+//   `${listFields} medium skills newsIdea workLink consent consentAt updatedAt`;
+
+
+// router.get("/applications", async (req, res) => {
+//   try {
+//     const requestedPage = Math.max(
+//       parseInt(req.query.page, 10) || 1,
+//       1
+//     );
+
+//     const limit = Math.min(
+//       Math.max(
+//         parseInt(req.query.limit, 10) || 10,
+//         1
+//       ),
+//       50
+//     );
+
+//     const search =
+//       typeof req.query.search === "string"
+//         ? req.query.search.trim().slice(0, 100)
+//         : "";
+
+//     const status =
+//       typeof req.query.status === "string"
+//         ? req.query.status.trim()
+//         : "";
+
+//     const filter = {};
+
+//     // Filter by application status
+//     if (status) {
+//       if (!allowedStatuses.includes(status)) {
+//         return res.status(400).json({
+//           success: false,
+//           message: "Invalid application status",
+//         });
+//       }
+
+//       filter.status = status;
+//     }
+
+//     // Search applications
+//     if (search) {
+//       const searchRegex = new RegExp(
+//         escapeRegex(search),
+//         "i"
+//       );
+
+//       const positionRegex = new RegExp(
+//         escapeRegex(search.replace(/\s+/g, "-")),
+//         "i"
+//       );
+
+//       filter.$or = [
+//         { applicationNumber: searchRegex },
+//         { name: searchRegex },
+//         { phone: searchRegex },
+//         { email: searchRegex },
+//         { state: searchRegex },
+//         { district: searchRegex },
+//         { highestQualification: searchRegex },
+//         { area: searchRegex },
+//         { position: positionRegex },
+//         { experience: searchRegex },
+//       ];
+
+//       // Support old application IDs
+//       if (isValidId(search)) {
+//         filter.$or.push({
+//           _id: search,
+//         });
+//       }
+//     }
+
+//     const total =
+//       await CareerApplication.countDocuments(filter);
+
+//     const totalPages = Math.max(
+//       1,
+//       Math.ceil(total / limit)
+//     );
+
+//     const page = Math.min(
+//       requestedPage,
+//       totalPages
+//     );
+
+//     const skip = (page - 1) * limit;
+
+
+//     const applications = await CareerApplication
+//       .find(filter)
+//       .select(listFields)
+//       .sort({
+//         createdAt: -1,
+//         _id: -1,
+//       })
+//       .skip(skip)
+//       .limit(limit)
+//       .lean();
+
+//     return res.status(200).json({
+//       success: true,
+
+//       message:
+//         "Career applications fetched successfully",
+
+//       data: applications,
+
+//       pagination: {
+//         page,
+//         limit,
+//         total,
+//         totalPages,
+//       },
+//     });
+
+//   } catch (error) {
+//     console.error(
+//       "Get Career Applications Error:",
+//       error.name
+//     );
+
+//     return res.status(500).json({
+//       success: false,
+
+//       message:
+//         "Failed to fetch career applications",
+//     });
+//   }
+// });
+
+// router.get("/applications/:id", async (req, res) => {
+//   try {
+//     const { id } = req.params;
+
+//     if (!isValidId(id)) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Invalid application ID",
+//       });
+//     }
+
+//     const application = await CareerApplication
+//       .findById(id)
+//       .select(detailFields)
+//       .lean();
+
+//     if (!application) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Career application not found",
+//       });
+//     }
+
+//     return res.status(200).json({
+//       success: true,
+
+//       message:
+//         "Application details fetched successfully",
+
+//       data: application,
+//     });
+
+//   } catch (error) {
+//     console.error(
+//       "Get Career Application Details Error:",
+//       error.name
+//     );
+
+//     return res.status(500).json({
+//       success: false,
+
+//       message:
+//         "Failed to fetch application details",
+//     });
+//   }
+// });
+
+
+// router.get(
+//   "/applications/:id/photo",
+//   async (req, res) => {
+//     try {
+//       const { id } = req.params;
+
+//       if (!isValidId(id)) {
+//         return res.status(400).json({
+//           success: false,
+//           message: "Invalid application ID",
+//         });
+//       }
+
+//       const application = await CareerApplication
+//         .findById(id)
+//         .select("+profileImage");
+
+//       if (!application) {
+//         return res.status(404).json({
+//           success: false,
+
+//           message:
+//             "Career application not found",
+//         });
+//       }
+
+//       if (
+//         !application.profileImage ||
+//         !application.profileImage.length
+//       ) {
+//         return res.status(404).json({
+//           success: false,
+
+//           message:
+//             "Applicant photograph not available",
+//         });
+//       }
+
+//       const imageBuffer = Buffer.from(
+//         application.profileImage
+//       );
+
+//       res.set({
+//         "Content-Type": "image/jpeg",
+
+//         "Cache-Control": "private, no-store",
+
+//         "Content-Disposition":
+//           `inline; filename="${id}.jpg"`,
+
+//         "X-Content-Type-Options": "nosniff",
+
+//         "Content-Length": imageBuffer.length,
+//       });
+
+//       return res.status(200).send(imageBuffer);
+
+//     } catch (error) {
+//       console.error(
+//         "Get Career Application Photo Error:",
+//         error.name
+//       );
+
+//       return res.status(500).json({
+//         success: false,
+
+//         message:
+//           "Failed to fetch applicant photograph",
+//       });
+//     }
+//   }
+// );
+
+
+// router.patch(
+//   "/applications/:id/status",
+//   async (req, res) => {
+//     try {
+//       const { id } = req.params;
+
+//       const status = req.body?.status;
+
+//       // Validate application ID
+//       if (!isValidId(id)) {
+//         return res.status(400).json({
+//           success: false,
+
+//           message: "Invalid application ID",
+//         });
+//       }
+
+//       // Validate application status
+//       if (!allowedStatuses.includes(status)) {
+//         return res.status(400).json({
+//           success: false,
+
+//           message: "Invalid application status",
+//         });
+//       }
+
+//       const application =
+//         await CareerApplication.findByIdAndUpdate(
+//           id,
+//           {
+//             $set: {
+//               status,
+//             },
+//           },
+//           {
+//             new: true,
+//             runValidators: true,
+//           }
+//         )
+//           .select(detailFields)
+//           .lean();
+
+//       if (!application) {
+//         return res.status(404).json({
+//           success: false,
+
+//           message:
+//             "Career application not found",
+//         });
+//       }
+
+//       return res.status(200).json({
+//         success: true,
+
+//         message:
+//           "Application status updated successfully",
+
+//         data: application,
+//       });
+
+//     } catch (error) {
+//       console.error(
+//         "Update Career Application Status Error:",
+//         error.name
+//       );
+
+//       return res.status(500).json({
+//         success: false,
+
+//         message:
+//           "Failed to update application status",
+//       });
+//     }
+//   }
+// );
+
+// export default router;
+
+
 import express from "express";
+import ExcelJS from "exceljs";
 import CareerApplication from "../models/CareerApplication.js";
 
 import {
@@ -24,10 +402,7 @@ router.use((req, res, next) => {
 router.use(verifyUser, requireAdmin);
 
 const escapeRegex = (value) => {
-  return value.replace(
-    /[.*+?^${}()|[\]\\]/g,
-    "\\$&"
-  );
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
 
 const isValidId = (id) => {
@@ -44,6 +419,7 @@ const detailFields =
   `${listFields} medium skills newsIdea workLink consent consentAt updatedAt`;
 
 
+// Get paginated applications
 router.get("/applications", async (req, res) => {
   try {
     const requestedPage = Math.max(
@@ -52,10 +428,7 @@ router.get("/applications", async (req, res) => {
     );
 
     const limit = Math.min(
-      Math.max(
-        parseInt(req.query.limit, 10) || 10,
-        1
-      ),
+      Math.max(parseInt(req.query.limit, 10) || 10, 1),
       50
     );
 
@@ -71,7 +444,6 @@ router.get("/applications", async (req, res) => {
 
     const filter = {};
 
-    // Filter by application status
     if (status) {
       if (!allowedStatuses.includes(status)) {
         return res.status(400).json({
@@ -83,7 +455,6 @@ router.get("/applications", async (req, res) => {
       filter.status = status;
     }
 
-    // Search applications
     if (search) {
       const searchRegex = new RegExp(
         escapeRegex(search),
@@ -108,7 +479,6 @@ router.get("/applications", async (req, res) => {
         { experience: searchRegex },
       ];
 
-      // Support old application IDs
       if (isValidId(search)) {
         filter.$or.push({
           _id: search,
@@ -124,13 +494,9 @@ router.get("/applications", async (req, res) => {
       Math.ceil(total / limit)
     );
 
-    const page = Math.min(
-      requestedPage,
-      totalPages
-    );
+    const page = Math.min(requestedPage, totalPages);
 
     const skip = (page - 1) * limit;
-
 
     const applications = await CareerApplication
       .find(filter)
@@ -145,12 +511,8 @@ router.get("/applications", async (req, res) => {
 
     return res.status(200).json({
       success: true,
-
-      message:
-        "Career applications fetched successfully",
-
+      message: "Career applications fetched successfully",
       data: applications,
-
       pagination: {
         page,
         limit,
@@ -167,13 +529,323 @@ router.get("/applications", async (req, res) => {
 
     return res.status(500).json({
       success: false,
-
-      message:
-        "Failed to fetch career applications",
+      message: "Failed to fetch career applications",
     });
   }
 });
 
+
+// ==========================================
+// EXPORT ALL CAREER APPLICATIONS TO EXCEL
+// ==========================================
+
+router.get("/applications/export", async (req, res) => {
+  try {
+    // Fetch all applications without pagination
+    const applications = await CareerApplication
+      .find({})
+      .select(
+        "applicationNumber name phone email highestQualification state district area position medium experience skills newsIdea workLink status createdAt"
+      )
+      .sort({
+        createdAt: -1,
+        _id: -1,
+      })
+      .lean();
+
+    const workbook = new ExcelJS.Workbook();
+
+    workbook.creator = "Bharat19Express";
+    workbook.created = new Date();
+
+    const worksheet = workbook.addWorksheet(
+      "Career Applications"
+    );
+
+    const qualificationNames = {
+      "10th": "10th (High School)",
+      "12th": "12th (Intermediate)",
+      diploma: "ITI / Diploma",
+      graduate: "Graduation",
+      postgraduate: "Post Graduation",
+      phd: "Ph.D.",
+      other: "Other",
+    };
+
+    const asText = (value) => {
+      return value == null ? "" : String(value);
+    };
+
+    const formatLabel = (value) => {
+      return asText(value)
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+    };
+
+    const formatDate = (value) => {
+      if (!value) return "";
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) return "";
+
+      return date.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
+    };
+
+    // Excel columns
+    worksheet.columns = [
+      {
+        header: "S.No.",
+        key: "serial",
+        width: 8,
+      },
+      {
+        header: "Application Number",
+        key: "applicationNumber",
+        width: 23,
+      },
+      {
+        header: "Name",
+        key: "name",
+        width: 30,
+      },
+      {
+        header: "Phone",
+        key: "phone",
+        width: 18,
+      },
+      {
+        header: "Email",
+        key: "email",
+        width: 35,
+      },
+      {
+        header: "Highest Qualification",
+        key: "highestQualification",
+        width: 28,
+      },
+      {
+        header: "State",
+        key: "state",
+        width: 22,
+      },
+      {
+        header: "District",
+        key: "district",
+        width: 22,
+      },
+      {
+        header: "Area",
+        key: "area",
+        width: 25,
+      },
+      {
+        header: "Position",
+        key: "position",
+        width: 28,
+      },
+      {
+        header: "Medium",
+        key: "medium",
+        width: 18,
+      },
+      {
+        header: "Experience",
+        key: "experience",
+        width: 18,
+      },
+      {
+        header: "Skills",
+        key: "skills",
+        width: 40,
+      },
+      {
+        header: "News Idea",
+        key: "newsIdea",
+        width: 60,
+      },
+      {
+        header: "Work Link",
+        key: "workLink",
+        width: 40,
+      },
+      {
+        header: "Status",
+        key: "status",
+        width: 18,
+      },
+      {
+        header: "Applied Date (IST)",
+        key: "createdAt",
+        width: 28,
+      },
+    ];
+
+    // Add all application records
+    applications.forEach((item, index) => {
+      const qualification = asText(
+        item.highestQualification
+      );
+
+      const qualificationLabel =
+        Object.hasOwn(qualificationNames, qualification)
+          ? qualificationNames[qualification]
+          : qualification;
+
+      worksheet.addRow({
+        serial: index + 1,
+
+        applicationNumber: asText(
+          item.applicationNumber || item._id
+        ),
+
+        name: asText(item.name),
+
+        phone: asText(item.phone),
+
+        email: asText(item.email),
+
+        highestQualification: qualificationLabel,
+
+        state: asText(item.state),
+
+        district: asText(item.district),
+
+        area: asText(item.area),
+
+        position: formatLabel(item.position),
+
+        medium: formatLabel(item.medium),
+
+        experience: formatLabel(item.experience),
+
+        skills: Array.isArray(item.skills)
+          ? item.skills.map(formatLabel).join(", ")
+          : "",
+
+        newsIdea: asText(item.newsIdea),
+
+        workLink: asText(item.workLink),
+
+        status: formatLabel(item.status || "pending"),
+
+        createdAt: formatDate(item.createdAt),
+      });
+    });
+
+    // Preserve phone and application numbers as text
+    worksheet.getColumn("phone").numFmt = "@";
+
+    worksheet.getColumn("applicationNumber").numFmt = "@";
+
+    // Header design
+    const headerRow = worksheet.getRow(1);
+
+    headerRow.height = 30;
+
+    headerRow.font = {
+      bold: true,
+      size: 11,
+      color: {
+        argb: "FFFFFFFF",
+      },
+    };
+
+    headerRow.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: {
+        argb: "FF20242E",
+      },
+    };
+
+    headerRow.alignment = {
+      vertical: "middle",
+      horizontal: "center",
+      wrapText: true,
+    };
+
+    // Alternate row background
+    worksheet.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) return;
+
+      row.alignment = {
+        vertical: "middle",
+        wrapText: true,
+      };
+
+      if (rowNumber % 2 === 0) {
+        row.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: {
+            argb: "FFF2F4F7",
+          },
+        };
+      }
+    });
+
+    // Freeze header row
+    worksheet.views = [
+      {
+        state: "frozen",
+        ySplit: 1,
+      },
+    ];
+
+    // Enable Excel filters
+    worksheet.autoFilter = {
+      from: "A1",
+      to: `Q${Math.max(1, worksheet.rowCount)}`,
+    };
+
+    // Generate Excel file
+    const buffer = await workbook.xlsx.writeBuffer();
+
+    const date = new Date()
+      .toISOString()
+      .slice(0, 10);
+
+    const filename =
+      `Bharat19Express-Career-Applications-${date}.xlsx`;
+
+    res.set({
+      "Content-Type":
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+
+      "Content-Disposition":
+        `attachment; filename="${filename}"`,
+
+      "Cache-Control": "private, no-store",
+    });
+
+    return res.status(200).send(
+      Buffer.from(buffer)
+    );
+
+  } catch (error) {
+    console.error(
+      "Career Applications Export Error:",
+      error.name
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to export career applications",
+    });
+  }
+});
+
+
+// Get application details
 router.get("/applications/:id", async (req, res) => {
   try {
     const { id } = req.params;
@@ -199,10 +871,7 @@ router.get("/applications/:id", async (req, res) => {
 
     return res.status(200).json({
       success: true,
-
-      message:
-        "Application details fetched successfully",
-
+      message: "Application details fetched successfully",
       data: application,
     });
 
@@ -214,162 +883,139 @@ router.get("/applications/:id", async (req, res) => {
 
     return res.status(500).json({
       success: false,
-
-      message:
-        "Failed to fetch application details",
+      message: "Failed to fetch application details",
     });
   }
 });
 
 
-router.get(
-  "/applications/:id/photo",
-  async (req, res) => {
-    try {
-      const { id } = req.params;
+// Get applicant photograph
+router.get("/applications/:id/photo", async (req, res) => {
+  try {
+    const { id } = req.params;
 
-      if (!isValidId(id)) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid application ID",
-        });
-      }
-
-      const application = await CareerApplication
-        .findById(id)
-        .select("+profileImage");
-
-      if (!application) {
-        return res.status(404).json({
-          success: false,
-
-          message:
-            "Career application not found",
-        });
-      }
-
-      if (
-        !application.profileImage ||
-        !application.profileImage.length
-      ) {
-        return res.status(404).json({
-          success: false,
-
-          message:
-            "Applicant photograph not available",
-        });
-      }
-
-      const imageBuffer = Buffer.from(
-        application.profileImage
-      );
-
-      res.set({
-        "Content-Type": "image/jpeg",
-
-        "Cache-Control": "private, no-store",
-
-        "Content-Disposition":
-          `inline; filename="${id}.jpg"`,
-
-        "X-Content-Type-Options": "nosniff",
-
-        "Content-Length": imageBuffer.length,
-      });
-
-      return res.status(200).send(imageBuffer);
-
-    } catch (error) {
-      console.error(
-        "Get Career Application Photo Error:",
-        error.name
-      );
-
-      return res.status(500).json({
+    if (!isValidId(id)) {
+      return res.status(400).json({
         success: false,
-
-        message:
-          "Failed to fetch applicant photograph",
+        message: "Invalid application ID",
       });
     }
+
+    const application = await CareerApplication
+      .findById(id)
+      .select("+profileImage");
+
+    if (!application) {
+      return res.status(404).json({
+        success: false,
+        message: "Career application not found",
+      });
+    }
+
+    if (
+      !application.profileImage ||
+      !application.profileImage.length
+    ) {
+      return res.status(404).json({
+        success: false,
+        message: "Applicant photograph not available",
+      });
+    }
+
+    const imageBuffer = Buffer.from(
+      application.profileImage
+    );
+
+    res.set({
+      "Content-Type": "image/jpeg",
+
+      "Cache-Control": "private, no-store",
+
+      "Content-Disposition":
+        `inline; filename="${id}.jpg"`,
+
+      "X-Content-Type-Options": "nosniff",
+
+      "Content-Length": imageBuffer.length,
+    });
+
+    return res.status(200).send(imageBuffer);
+
+  } catch (error) {
+    console.error(
+      "Get Career Application Photo Error:",
+      error.name
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch applicant photograph",
+    });
   }
-);
+});
 
 
-router.patch(
-  "/applications/:id/status",
-  async (req, res) => {
-    try {
-      const { id } = req.params;
+// Update application status
+router.patch("/applications/:id/status", async (req, res) => {
+  try {
+    const { id } = req.params;
 
-      const status = req.body?.status;
+    const status = req.body?.status;
 
-      // Validate application ID
-      if (!isValidId(id)) {
-        return res.status(400).json({
-          success: false,
+    if (!isValidId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid application ID",
+      });
+    }
 
-          message: "Invalid application ID",
-        });
-      }
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid application status",
+      });
+    }
 
-      // Validate application status
-      if (!allowedStatuses.includes(status)) {
-        return res.status(400).json({
-          success: false,
-
-          message: "Invalid application status",
-        });
-      }
-
-      const application =
-        await CareerApplication.findByIdAndUpdate(
-          id,
-          {
-            $set: {
-              status,
-            },
+    const application =
+      await CareerApplication.findByIdAndUpdate(
+        id,
+        {
+          $set: {
+            status,
           },
-          {
-            new: true,
-            runValidators: true,
-          }
-        )
-          .select(detailFields)
-          .lean();
+        },
+        {
+          new: true,
+          runValidators: true,
+        }
+      )
+        .select(detailFields)
+        .lean();
 
-      if (!application) {
-        return res.status(404).json({
-          success: false,
-
-          message:
-            "Career application not found",
-        });
-      }
-
-      return res.status(200).json({
-        success: true,
-
-        message:
-          "Application status updated successfully",
-
-        data: application,
-      });
-
-    } catch (error) {
-      console.error(
-        "Update Career Application Status Error:",
-        error.name
-      );
-
-      return res.status(500).json({
+    if (!application) {
+      return res.status(404).json({
         success: false,
-
-        message:
-          "Failed to update application status",
+        message: "Career application not found",
       });
     }
+
+    return res.status(200).json({
+      success: true,
+      message: "Application status updated successfully",
+      data: application,
+    });
+
+  } catch (error) {
+    console.error(
+      "Update Career Application Status Error:",
+      error.name
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update application status",
+    });
   }
-);
+});
 
 export default router;

@@ -9,7 +9,7 @@ import {
 
 const careerApplicationSchema = new mongoose.Schema(
   {
-    // Unique application reference number
+
     applicationNumber: {
       type: String,
       unique: true,
@@ -19,13 +19,11 @@ const careerApplicationSchema = new mongoose.Schema(
       uppercase: true,
     },
 
-    // Passport-size photograph
     profileImage: {
       type: Buffer,
       select: false,
     },
 
-    // Photograph availability
     hasPhoto: {
       type: Boolean,
       default: false,
@@ -171,7 +169,6 @@ const careerApplicationSchema = new mongoose.Schema(
   }
 );
 
-// Database indexes
 careerApplicationSchema.index({
   phone: 1,
   createdAt: -1,
