@@ -749,7 +749,7 @@ router.get("/applications/export", async (req, res) => {
     // Header design
     const headerRow = worksheet.getRow(1);
 
-    headerRow.height = 30;
+    headerRow.height = 35;
 
     headerRow.font = {
       bold: true,
@@ -773,33 +773,132 @@ router.get("/applications/export", async (req, res) => {
       wrapText: true,
     };
 
-    // Alternate row background
-    worksheet.eachRow((row, rowNumber) => {
-      if (rowNumber === 1) return;
+// Set default row height
+worksheet.properties.defaultRowHeight = 24;
 
-      row.alignment = {
-        vertical: "middle",
-        wrapText: true,
-      };
+// Format all application rows
+worksheet.eachRow((row, rowNumber) => {
+  if (rowNumber === 1) return;
 
-      if (rowNumber % 2 === 0) {
-        row.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: {
-            argb: "FFF2F4F7",
+  // Fixed row height
+  row.height = 24;
+
+  // Prevent automatic text wrapping
+  row.alignment = {
+    vertical: "middle",
+    horizontal: "left",
+    wrapText: false,
+  };
+
+  row.font = {
+    name: "Calibri",
+    size: 11,
+    color: {
+      argb: "FF1F2937",
+    },
+  };
+
+  // Alternate row background colors
+  row.fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: {
+      argb:
+        rowNumber % 2 === 0
+          ? "FFF2F4F7"
+          : "FFFFFFFF",
+    },
+  };
+
+  // Add cell borders
+  row.eachCell(
+    { includeEmpty: true },
+    (cell) => {
+      cell.border = {
+        bottom: {
+          style: "thin",
+          color: {
+            argb: "FFE2E8F0",
           },
-        };
-      }
-    });
+        },
+      };
+    }
+  );
 
-    // Freeze header row
-    worksheet.views = [
-      {
-        state: "frozen",
-        ySplit: 1,
+  // Center serial number
+  row.getCell("serial").alignment = {
+    vertical: "middle",
+    horizontal: "center",
+  };
+
+  // Highlight application status
+  const statusCell = row.getCell("status");
+
+  const status = String(
+    statusCell.value || ""
+  ).toLowerCase();
+
+  const statusColors = {
+    pending: {
+      bg: "FFFEF3C7",
+      text: "FF92400E",
+    },
+
+    reviewing: {
+      bg: "FFE0F2FE",
+      text: "FF075985",
+    },
+
+    shortlisted: {
+      bg: "FFE0E7FF",
+      text: "FF3730A3",
+    },
+
+    selected: {
+      bg: "FFDCFCE7",
+      text: "FF166534",
+    },
+
+    rejected: {
+      bg: "FFFEE2E2",
+      text: "FF991B1B",
+    },
+  };
+
+  const colors = statusColors[status];
+
+  if (colors) {
+    statusCell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: {
+        argb: colors.bg,
       },
-    ];
+    };
+
+    statusCell.font = {
+      bold: true,
+      size: 11,
+      color: {
+        argb: colors.text,
+      },
+    };
+  }
+
+  statusCell.alignment = {
+    vertical: "middle",
+    horizontal: "center",
+    wrapText: false,
+  };
+});
+
+worksheet.views = [
+  {
+    state: "frozen",
+    xSplit: 3,
+    ySplit: 1,
+  },
+];
 
     // Enable Excel filters
     worksheet.autoFilter = {

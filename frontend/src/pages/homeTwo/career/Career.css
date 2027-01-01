@@ -310,3 +310,118 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Highlight application status */
+
+.b19-career-v2 .cv2-result-top .cv2-status {
+  --status-color: #92400e;
+  --status-bg: #fef3c7;
+  --status-ring: rgba(245, 158, 11, 0.4);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 8px 16px;
+  border-radius: 30px;
+
+  font-size: 15px;
+  font-weight: 800;
+
+  color: var(--status-color);
+  background: var(--status-bg);
+  border: 1px solid var(--status-color);
+
+  animation: cv2-status-pulse 1.5s ease-in-out 4;
+}
+
+/* Blinking status indicator */
+
+.b19-career-v2 .cv2-result-top .cv2-status::before {
+  content: "";
+
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+
+  background: var(--status-color);
+  border-radius: 50%;
+
+  animation: cv2-status-blink 1.5s ease-in-out 4;
+}
+
+/* Pending */
+
+.b19-career-v2 .cv2-result-top .cv2-status.pending {
+  --status-color: #92400e;
+  --status-bg: #fef3c7;
+  --status-ring: rgba(245, 158, 11, 0.4);
+}
+
+/* Reviewing */
+
+.b19-career-v2 .cv2-result-top .cv2-status.reviewing {
+  --status-color: #075985;
+  --status-bg: #e0f2fe;
+  --status-ring: rgba(14, 165, 233, 0.4);
+}
+
+/* Shortlisted */
+
+.b19-career-v2 .cv2-result-top .cv2-status.shortlisted {
+  --status-color: #3730a3;
+  --status-bg: #e0e7ff;
+  --status-ring: rgba(79, 70, 229, 0.4);
+}
+
+/* Selected */
+
+.b19-career-v2 .cv2-result-top .cv2-status.selected {
+  --status-color: #166534;
+  --status-bg: #dcfce7;
+  --status-ring: rgba(22, 163, 74, 0.4);
+}
+
+/* Rejected */
+
+.b19-career-v2 .cv2-result-top .cv2-status.rejected {
+  --status-color: #991b1b;
+  --status-bg: #fee2e2;
+  --status-ring: rgba(220, 38, 38, 0.4);
+}
+
+/* Pulse animation */
+
+@keyframes cv2-status-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px var(--status-ring);
+  }
+}
+
+/* Blink animation */
+
+@keyframes cv2-status-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .b19-career-v2 .cv2-result-top .cv2-status,
+  .b19-career-v2 .cv2-result-top .cv2-status::before {
+    animation: none;
+  }
+}
